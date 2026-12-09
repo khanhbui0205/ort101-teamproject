@@ -34,3 +34,4 @@ New semesters bring dozens of club recruitment fairs and workshops every week, y
 - **Low organizer adoption:** Clubs may keep posting only on Facebook unless publishing an event takes < 30 seconds.
 - **Overbooking race conditions / duplicate RSVPs:** Need server-side unique `(eventId, userId)` and capacity checks inside the database layer.
 - **Open question:** Should guests without an account be allowed to browse all public events, while requiring login only to create events or RSVP? (Initial answer: Yes, read-only browsing for Guests.)
+

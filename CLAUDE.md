@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+> Claude Code reads this file automatically at the start of every session.
+> Keep it **short (< 150 lines), concrete and true**. Update it whenever you notice the agent doing something wrong.
+
+## Project
+Campus Event Hub – a full-stack web app for university students and club organizers to publish, discover, and RSVP to campus events. Full spec: `docs/PRD.md`.
+
+## Tech stack
+- Frontend: React + Vite + TypeScript (`client/`)
+- Backend: Node.js + Express + TypeScript (`server/`)
+- Database: Prisma ORM, SQLite locally (`server/prisma/schema.prisma`)
+- Validation: `zod`
+- Repo: npm workspaces (`client`, `server`)
+
+## Commands
+```bash
+npm install                                          # install all workspaces
+npm run dev                                          # start client (5173) + server (3000)
+npm run build                                        # typecheck/build server and client
+npm run lint                                         # run TypeScript typechecks across workspaces
+npm --workspace=server exec -- prisma migrate dev    # apply DB schema changes locally
+```
+
+## Project structure
+- `server/src/index.ts` – HTTP server entrypoint (`listen`)
+- `server/src/app.ts` – Express app setup and middleware
+- `server/src/routes/` – one Express router per resource
+- `server/src/services/` – business logic & Prisma calls (no Express `req`/`res` objects here)
+- `server/prisma/schema.prisma` – database schema and migrations
+- `client/src/pages/` – top-level page components
+- `client/src/components/` – reusable UI components
+- `client/src/api/` – typed fetch helpers for `/api/*`
+- `docs/` – `problem-statement.md`, `PRD.md`, notes
+
+## Conventions
+- TypeScript strict mode; avoid `any` unless explained in a comment.
+- Validate every request body and query with `zod` in the route/validator before calling services.
+- Return errors consistently as `{ "error": "<message>" }` with the appropriate HTTP status (`400`, `401`, `403`, `404`, `409`).
+- Name files in kebab-case (or standard Vite conventions); React components in PascalCase.
+- Only implement what is asked for the current story; list extra ideas separately.
+
+## Workflow rules for the agent
+- For any change bigger than one file: **propose a plan first** and wait for approval.
+- Follow the folder structure in `CLAUDE.md` exactly.
+- Never commit directly to `main`; never run `git push --force`.
+- Never read, print, or commit `.env` files or real secrets.
+- If something is unclear in `docs/PRD.md`, ask instead of guessing.
+
