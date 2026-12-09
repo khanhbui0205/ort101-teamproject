@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import { AppError } from "./errors";
+import { authRouter } from "./routes/auth";
 import { eventsRouter } from "./routes/events";
 
 export function createApp() {
@@ -14,6 +15,7 @@ export function createApp() {
     res.json({ status: "ok" });
   });
 
+  app.use("/api/auth", authRouter);
   app.use("/api/events", eventsRouter);
 
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

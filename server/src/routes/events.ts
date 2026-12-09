@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { AppError } from "../errors";
+import { AuthenticatedRequest, requireAuth } from "../middleware/auth";
 import * as eventsService from "../services/events-service";
 
 export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academic"] as const;
@@ -79,21 +80,21 @@ eventsRouter.get("/:id", async (req: Request, res: Response, next: NextFunction)
   }
 });
 
-eventsRouter.post("/", async (req: Request, res: Response, next: NextFunction) => {
+eventsRouter.post("/", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const parsed = createEventSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
       return;
     }
-    const created = await eventsService.createEvent(parsed.data);
+    const created = await eventsService.createEvent(parsed.data, req.user!.id);
     res.status(201).json(created);
   } catch (err) {
     next(err);
   }
 });
 
-eventsRouter.put("/:id", async (req: Request, res: Response, next: NextFunction) => {
+eventsRouter.put("/:id", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const id = parseId(req.params.id);
     const parsed = updateEventSchema.safeParse(req.body);
@@ -101,20 +102,19 @@ eventsRouter.put("/:id", async (req: Request, res: Response, next: NextFunction)
       res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
       return;
     }
-    const updated = await eventsService.updateEvent(id, parsed.data);
+    const updated = await eventsService.updateEvent(id, parsed.data, req.user!.id);
     res.json(updated);
   } catch (err) {
     next(err);
   }
 });
 
-eventsRouter.delete("/:id", async (req: Request, res: Response, next: NextFunction) => {
+eventsRouter.delete("/:id", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const id = parseId(req.params.id);
-    await eventsService.deleteEvent(id);
+    await eventsService.deleteEvent(id, req.user!.id);
     res.status(204).send();
   } catch (err) {
     next(err);
   }
 });
-
