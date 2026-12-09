@@ -9,3 +9,4 @@
 - **What I checked:** Read `server/src/services/auth-service.ts`, `server/src/services/events-service.ts`, and `.gitignore` to confirm `.env` and `*.db` are ignored.
 - **What was wrong / what I changed:** Flagged the fallback JWT secret during production runs and confirmed `getJwtSecret()` throws when `NODE_ENV === "production"` without `JWT_SECRET`.
 - **What I learned:** Hiding Edit/Delete buttons in React is only UX; real authorization must happen in the server service layer (`403`).
+

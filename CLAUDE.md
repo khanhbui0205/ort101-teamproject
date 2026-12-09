@@ -11,12 +11,15 @@ Campus Event Hub – a full-stack web app for university students and club organ
 - Backend: Node.js + Express + TypeScript (`server/`)
 - Database: Prisma ORM, SQLite locally (`server/prisma/schema.prisma`)
 - Validation: `zod`
+- Tests: Vitest + Supertest (`server/tests/`), Vitest + Testing Library (`client/src/`), Playwright E2E (`e2e/`)
 - Repo: npm workspaces (`client`, `server`)
 
 ## Commands
 ```bash
 npm install                                          # install all workspaces
 npm run dev                                          # start client (5173) + server (3000)
+npm test                                             # unit + API tests across workspaces
+npm run test:e2e                                     # Playwright E2E tests (starts both servers)
 npm run build                                        # typecheck/build server and client
 npm run lint                                         # run TypeScript typechecks across workspaces
 npm --workspace=server exec -- prisma migrate dev    # apply DB schema changes locally
@@ -41,6 +44,7 @@ npm --workspace=server exec -- prisma migrate dev    # apply DB schema changes l
 - Only implement what is asked for the current story; list extra ideas separately.
 - Never use `mode: "insensitive"` in Prisma SQLite queries; filter case-insensitively in the service layer.
 - Enforce authentication and ownership (`entity.organizerId !== req.user.id` → `403`) on the server, never only in the UI.
+- Never change tests to make them pass without asking; write or update tests with every feature and run `npm test` before saying you are done.
 
 ## Workflow rules for the agent
 - For any change bigger than one file: **propose a plan first** and wait for approval.

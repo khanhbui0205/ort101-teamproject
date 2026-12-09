@@ -32,3 +32,4 @@ export async function fetchMe(token: string): Promise<{ user: AuthUser }> {
   });
   return handleAuthResponse<{ user: AuthUser }>(res);
 }
+

@@ -9,3 +9,4 @@
 - **What I checked:** Ran `prisma migrate dev`, `npm run lint`, and `npm run build`, and inspected every changed file in `git diff`.
 - **What was wrong / what I changed:** Caught Express 5 `req.params.id` typing (`string | string[]`) during TypeScript checks and tightened `getJwtSecret()` to fail fast if `JWT_SECRET` is missing in production. Also added a rule to `CLAUDE.md` forbidding `mode: "insensitive"` in Prisma SQLite queries.
 - **What I learned:** Keeping `CLAUDE.md` updated with real database and framework gotchas prevents the agent from repeating the same mistake in future branches.
+

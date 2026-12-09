@@ -9,3 +9,4 @@
 - **What I checked:** Read all changed lines in PR #2 and PR #3 against the Lab 03 diff-reading checklist (no debug `console.log`, no hard-coded secrets, clean error messages).
 - **What was wrong / what I changed:** Asked why `q` filtering ran in TypeScript rather than Prisma `contains` (PR #2 comment #1) and confirmed it was a deliberate SQLite compatibility choice.
 - **What I learned:** Asking "why" on unusual code in a diff reveals important database constraints that should be documented for the whole team.
+

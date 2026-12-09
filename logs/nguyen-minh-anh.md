@@ -9,3 +9,4 @@
 - **What I checked:** Verified the plan against all 3 Given/When/Then criteria in US-02 and read the diff of `EventFilters.tsx` and `events.ts`.
 - **What was wrong / what I changed:** Asked the agent to treat blank `category=""` and `upcoming=""` query parameters as `undefined` instead of rejecting them with HTTP 400.
 - **What I learned:** Reviewing the plan before coding catches edge-case validation mismatches before a single line is written.
+

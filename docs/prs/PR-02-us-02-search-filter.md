@@ -22,3 +22,4 @@ Implements **US-02 (Must)** from `docs/PRD.md`: students can search campus event
    - **Author Reply (`@bui-tuan-khanh`):** Prisma's SQLite connector throws a validation error on `mode: "insensitive"`. Filtering in the service layer keeps case-insensitive search working identically in SQLite dev/test and future PostgreSQL.
 2. **Reviewer Suggestion (`@tran-gia-bao`):** Passing `category=""` or `upcoming=""` from empty form inputs shouldn't trigger a `400` validation error from `z.enum(...)`. Normalize blank query strings to `undefined` in `routes/events.ts`.
    - **Resolution:** Normalized empty query strings (`rawCategory`, `rawUpcoming`) to `undefined` before `listEventsQuerySchema.safeParse`.
+
