@@ -64,3 +64,4 @@ export async function cancelRsvp(eventId: number, userId: number): Promise<RsvpS
     };
   });
 }
+

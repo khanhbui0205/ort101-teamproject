@@ -3,6 +3,7 @@ import { app } from "../src/app";
 import { prisma } from "../src/prisma";
 
 export async function resetDatabase() {
+  await prisma.rsvp.deleteMany();
   await prisma.event.deleteMany();
   await prisma.user.deleteMany();
 }

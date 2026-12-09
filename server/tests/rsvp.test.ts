@@ -117,3 +117,4 @@ describe("US-04: Event RSVP & Capacity Limit", () => {
     expect(cancelRes.body.error).toMatch(/rsvp not found/i);
   });
 });
+
