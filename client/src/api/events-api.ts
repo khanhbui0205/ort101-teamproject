@@ -13,8 +13,25 @@ async function handleResponse<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function fetchEvents(): Promise<CampusEvent[]> {
-  const res = await fetch(BASE_URL);
+export interface EventFilterParams {
+  q?: string;
+  category?: string;
+  upcoming?: boolean;
+}
+
+export async function fetchEvents(filters: EventFilterParams = {}): Promise<CampusEvent[]> {
+  const params = new URLSearchParams();
+  if (filters.q?.trim()) {
+    params.set("q", filters.q.trim());
+  }
+  if (filters.category) {
+    params.set("category", filters.category);
+  }
+  if (filters.upcoming) {
+    params.set("upcoming", "true");
+  }
+  const qs = params.toString();
+  const res = await fetch(qs ? `${BASE_URL}?${qs}` : BASE_URL);
   return handleResponse<CampusEvent[]>(res);
 }
 
