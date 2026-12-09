@@ -12,10 +12,41 @@ export interface EventInput {
 
 export type EventUpdateInput = Partial<EventInput>;
 
-export async function listEvents() {
-  return prisma.event.findMany({
+export interface EventListFilters {
+  q?: string;
+  category?: string;
+  upcoming?: boolean;
+}
+
+export async function listEvents(filters: EventListFilters = {}) {
+  const where: {
+    category?: string;
+    eventDate?: { gte: Date };
+  } = {};
+
+  if (filters.category) {
+    where.category = filters.category;
+  }
+  if (filters.upcoming) {
+    where.eventDate = { gte: new Date() };
+  }
+
+  const events = await prisma.event.findMany({
+    where,
     orderBy: { eventDate: "asc" },
   });
+
+  const query = filters.q?.trim().toLowerCase();
+  if (!query) {
+    return events;
+  }
+
+  return events.filter(
+    (event) =>
+      event.title.toLowerCase().includes(query) ||
+      event.description.toLowerCase().includes(query) ||
+      event.location.toLowerCase().includes(query)
+  );
 }
 
 export async function getEventById(id: number) {

@@ -20,6 +20,17 @@ const updateEventSchema = createEventSchema.partial().refine((obj) => Object.key
   message: "At least one field is required for update",
 });
 
+const listEventsQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  category: z.enum(EVENT_CATEGORIES, {
+    errorMap: () => ({ message: "Category must be one of Tech, Music, Sports, Volunteer, Academic" }),
+  }).optional(),
+  upcoming: z
+    .enum(["true", "false"])
+    .optional()
+    .transform((val) => val === "true"),
+});
+
 function parseId(raw: string | string[] | undefined): number {
   const value = Array.isArray(raw) ? raw[0] : raw;
   const id = Number(value);
@@ -31,9 +42,27 @@ function parseId(raw: string | string[] | undefined): number {
 
 export const eventsRouter = Router();
 
-eventsRouter.get("/", async (_req: Request, res: Response, next: NextFunction) => {
+eventsRouter.get("/", async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const events = await eventsService.listEvents();
+    const rawCategory = typeof req.query.category === "string" && req.query.category.trim() !== ""
+      ? req.query.category.trim()
+      : undefined;
+    const rawUpcoming = typeof req.query.upcoming === "string" && req.query.upcoming.trim() !== ""
+      ? req.query.upcoming.trim()
+      : undefined;
+
+    const parsed = listEventsQuerySchema.safeParse({
+      q: typeof req.query.q === "string" ? req.query.q : undefined,
+      category: rawCategory,
+      upcoming: rawUpcoming,
+    });
+
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid filter query" });
+      return;
+    }
+
+    const events = await eventsService.listEvents(parsed.data);
     res.json(events);
   } catch (err) {
     next(err);

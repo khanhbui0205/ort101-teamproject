@@ -1,54 +1,69 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import * as eventsApi from "../api/events-api";
 import { EventCard } from "../components/EventCard";
+import { EventFilters } from "../components/EventFilters";
 import { EventForm } from "../components/EventForm";
 import type { CampusEvent, EventPayload } from "../types/event";
 
 export function EventsPage() {
   const [events, setEvents] = useState<CampusEvent[]>([]);
   const [editingEvent, setEditingEvent] = useState<CampusEvent | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [upcomingOnly, setUpcomingOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  async function loadEvents() {
+  const loadEvents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await eventsApi.fetchEvents();
+      const data = await eventsApi.fetchEvents({
+        q: search,
+        category,
+        upcoming: upcomingOnly,
+      });
       setEvents(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load events");
     } finally {
       setLoading(false);
     }
-  }
+  }, [search, category, upcomingOnly]);
 
   useEffect(() => {
     void loadEvents();
-  }, []);
+  }, [loadEvents]);
 
   async function handleSave(payload: EventPayload) {
     if (editingEvent) {
-      const updated = await eventsApi.updateEvent(editingEvent.id, payload);
-      setEvents((prev) => prev.map((ev) => (ev.id === updated.id ? updated : ev)));
+      await eventsApi.updateEvent(editingEvent.id, payload);
       setEditingEvent(null);
     } else {
-      const created = await eventsApi.createEvent(payload);
-      setEvents((prev) => [...prev, created].sort((a, b) => a.eventDate.localeCompare(b.eventDate)));
+      await eventsApi.createEvent(payload);
     }
+    await loadEvents();
   }
 
   async function handleDelete(id: number) {
     try {
       await eventsApi.deleteEvent(id);
-      setEvents((prev) => prev.filter((ev) => ev.id !== id));
       if (editingEvent?.id === id) {
         setEditingEvent(null);
       }
+      await loadEvents();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete event");
     }
   }
+
+  function handleClearFilters() {
+    setSearch("");
+    setCategory("");
+    setUpcomingOnly(false);
+  }
+
+  const hasFilters = Boolean(search.trim() || category || upcomingOnly);
 
   return (
     <main className="container">
@@ -65,6 +80,16 @@ export function EventsPage() {
         onCancelEdit={() => setEditingEvent(null)}
       />
 
+      <EventFilters
+        search={search}
+        category={category}
+        upcomingOnly={upcomingOnly}
+        onSearchChange={setSearch}
+        onCategoryChange={setCategory}
+        onUpcomingChange={setUpcomingOnly}
+        onClear={handleClearFilters}
+      />
+
       {error && (
         <p className="error-banner" role="alert">
           {error}
@@ -76,7 +101,18 @@ export function EventsPage() {
         {loading ? (
           <p>Loading events...</p>
         ) : events.length === 0 ? (
-          <p className="empty-state">No events yet. Create the first campus event above.</p>
+          <div className="empty-state">
+            <p>
+              {hasFilters
+                ? "No events match your current filters."
+                : "No events yet. Create the first campus event above."}
+            </p>
+            {hasFilters && (
+              <button type="button" className="btn btn-secondary" onClick={handleClearFilters}>
+                Clear filters
+              </button>
+            )}
+          </div>
         ) : (
           <div className="events-grid">
             {events.map((event) => (
@@ -93,4 +129,3 @@ export function EventsPage() {
     </main>
   );
 }
-
