@@ -9,10 +9,12 @@
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,magenta \"npm --workspace=server run dev\" \"npm --workspace=client run dev\"",
     "build": "npm --workspace=server run build && npm --workspace=client run build",
-    "lint": "npm --workspace=server run lint && npm --workspace=client run lint"
+    "lint": "npm --workspace=server run lint && npm --workspace=client run lint",
+    "test": "npm --workspace=server run test && npm --workspace=client run test",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "concurrently": "^9.1.2"
   }
 }
-

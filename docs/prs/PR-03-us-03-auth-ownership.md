@@ -22,3 +22,4 @@ Implements **US-03 (Must)** from `docs/PRD.md`: users can register and sign in w
    - **Author Reply (`@bui-tuan-khanh`):** No — `registerUser` uses Prisma `select: { id: true, email: true, name: true }`, and `loginUser` builds a clean `{ id, email, name }` `AuthUser` object before returning `{ token, user }`.
 2. **Reviewer Suggestion (`@nguyen-minh-anh`):** What happens if `JWT_SECRET` is missing in production? It shouldn't silently fall back to a hard-coded dev secret when `NODE_ENV === "production"`.
    - **Resolution:** Updated `getJwtSecret()` in `server/src/services/auth-service.ts` to throw an error when `NODE_ENV === "production"` and `JWT_SECRET` is unset.
+

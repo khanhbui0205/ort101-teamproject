@@ -107,3 +107,4 @@ export async function getUserProfile(userId: number): Promise<AuthUser> {
   }
   return user;
 }
+

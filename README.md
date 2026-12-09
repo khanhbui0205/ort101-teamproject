@@ -27,6 +27,8 @@ A full-stack campus event discovery and RSVP web application built with React, V
 5. Open `http://localhost:5173` in your browser.
 
 ## Useful Commands
+- `npm test` — run unit and API tests across `server` and `client`
+- `npm run test:e2e` — run Playwright E2E tests in `/e2e` (starts backend and frontend automatically)
 - `npm run lint` — run TypeScript checks across `client` and `server`
 - `npm run build` — compile `server` and build `client` for production
 
