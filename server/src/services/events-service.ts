@@ -18,6 +18,15 @@ export interface EventListFilters {
   upcoming?: boolean;
 }
 
+const eventInclude = {
+  organizer: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+};
+
 export async function listEvents(filters: EventListFilters = {}) {
   const where: {
     category?: string;
@@ -33,6 +42,7 @@ export async function listEvents(filters: EventListFilters = {}) {
 
   const events = await prisma.event.findMany({
     where,
+    include: eventInclude,
     orderBy: { eventDate: "asc" },
   });
 
@@ -50,14 +60,17 @@ export async function listEvents(filters: EventListFilters = {}) {
 }
 
 export async function getEventById(id: number) {
-  const event = await prisma.event.findUnique({ where: { id } });
+  const event = await prisma.event.findUnique({
+    where: { id },
+    include: eventInclude,
+  });
   if (!event) {
     throw new AppError(404, "Event not found");
   }
   return event;
 }
 
-export async function createEvent(data: EventInput) {
+export async function createEvent(data: EventInput, organizerId: number) {
   return prisma.event.create({
     data: {
       title: data.title.trim(),
@@ -66,14 +79,19 @@ export async function createEvent(data: EventInput) {
       location: data.location.trim(),
       eventDate: new Date(data.eventDate),
       capacity: data.capacity,
+      organizerId,
     },
+    include: eventInclude,
   });
 }
 
-export async function updateEvent(id: number, data: EventUpdateInput) {
+export async function updateEvent(id: number, data: EventUpdateInput, requesterId: number) {
   const existing = await prisma.event.findUnique({ where: { id } });
   if (!existing) {
     throw new AppError(404, "Event not found");
+  }
+  if (existing.organizerId !== requesterId) {
+    throw new AppError(403, "You can only modify your own events");
   }
 
   return prisma.event.update({
@@ -86,15 +104,18 @@ export async function updateEvent(id: number, data: EventUpdateInput) {
       ...(data.eventDate !== undefined ? { eventDate: new Date(data.eventDate) } : {}),
       ...(data.capacity !== undefined ? { capacity: data.capacity } : {}),
     },
+    include: eventInclude,
   });
 }
 
-export async function deleteEvent(id: number) {
+export async function deleteEvent(id: number, requesterId: number) {
   const existing = await prisma.event.findUnique({ where: { id } });
   if (!existing) {
     throw new AppError(404, "Event not found");
   }
+  if (existing.organizerId !== requesterId) {
+    throw new AppError(403, "You can only modify your own events");
+  }
 
   await prisma.event.delete({ where: { id } });
 }
-

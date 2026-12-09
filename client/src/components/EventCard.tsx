@@ -2,12 +2,14 @@ import type { CampusEvent } from "../types/event";
 
 interface EventCardProps {
   event: CampusEvent;
+  currentUserId: number | null;
   onEdit: (event: CampusEvent) => void;
   onDelete: (id: number) => void;
 }
 
-export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
+export function EventCard({ event, currentUserId, onEdit, onDelete }: EventCardProps) {
   const formattedDate = new Date(event.eventDate).toLocaleString();
+  const isOwner = currentUserId !== null && event.organizerId === currentUserId;
 
   return (
     <article className="card event-card">
@@ -23,15 +25,21 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
       <p className="meta">
         <strong>When:</strong> {formattedDate}
       </p>
-      <div className="card-actions">
-        <button type="button" className="btn btn-secondary" onClick={() => onEdit(event)}>
-          Edit
-        </button>
-        <button type="button" className="btn btn-danger" onClick={() => onDelete(event.id)}>
-          Delete
-        </button>
-      </div>
+      {event.organizer && (
+        <p className="meta">
+          <strong>Organizer:</strong> {event.organizer.name}
+        </p>
+      )}
+      {isOwner && (
+        <div className="card-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => onEdit(event)}>
+            Edit
+          </button>
+          <button type="button" className="btn btn-danger" onClick={() => onDelete(event.id)}>
+            Delete
+          </button>
+        </div>
+      )}
     </article>
   );
 }
-

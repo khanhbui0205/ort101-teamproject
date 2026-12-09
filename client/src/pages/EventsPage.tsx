@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
+import * as authApi from "../api/auth-api";
 import * as eventsApi from "../api/events-api";
+import { AuthPanel } from "../components/AuthPanel";
 import { EventCard } from "../components/EventCard";
 import { EventFilters } from "../components/EventFilters";
 import { EventForm } from "../components/EventForm";
+import type { AuthResponse, AuthUser } from "../types/auth";
 import type { CampusEvent, EventPayload } from "../types/event";
 
+const TOKEN_KEY = "campus_event_hub_token";
+
 export function EventsPage() {
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [events, setEvents] = useState<CampusEvent[]>([]);
   const [editingEvent, setEditingEvent] = useState<CampusEvent | null>(null);
   const [search, setSearch] = useState("");
@@ -14,40 +21,79 @@ export function EventsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    let cancelled = false;
+    authApi
+      .fetchMe(token)
+      .then((res) => {
+        if (!cancelled) setUser(res.user);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+          setUser(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
   const loadEvents = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await eventsApi.fetchEvents({
-        q: search,
-        category,
-        upcoming: upcomingOnly,
-      });
+      const data = await eventsApi.fetchEvents(
+        { q: search, category, upcoming: upcomingOnly },
+        token
+      );
       setEvents(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load events");
     } finally {
       setLoading(false);
     }
-  }, [search, category, upcomingOnly]);
+  }, [search, category, upcomingOnly, token]);
 
   useEffect(() => {
     void loadEvents();
   }, [loadEvents]);
 
+  function handleAuthSuccess(auth: AuthResponse) {
+    localStorage.setItem(TOKEN_KEY, auth.token);
+    setToken(auth.token);
+    setUser(auth.user);
+  }
+
+  function handleLogout() {
+    localStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setUser(null);
+    setEditingEvent(null);
+  }
+
   async function handleSave(payload: EventPayload) {
+    if (!token) {
+      throw new Error("Please sign in to create or edit events");
+    }
     if (editingEvent) {
-      await eventsApi.updateEvent(editingEvent.id, payload);
+      await eventsApi.updateEvent(editingEvent.id, payload, token);
       setEditingEvent(null);
     } else {
-      await eventsApi.createEvent(payload);
+      await eventsApi.createEvent(payload, token);
     }
     await loadEvents();
   }
 
   async function handleDelete(id: number) {
+    if (!token) return;
     try {
-      await eventsApi.deleteEvent(id);
+      await eventsApi.deleteEvent(id, token);
       if (editingEvent?.id === id) {
         setEditingEvent(null);
       }
@@ -72,13 +118,28 @@ export function EventsPage() {
           <h1>Campus Event Hub</h1>
           <p className="subtitle">Discover and manage student club events across campus</p>
         </div>
+        {user && (
+          <AuthPanel
+            user={user}
+            onAuthSuccess={handleAuthSuccess}
+            onLogout={handleLogout}
+          />
+        )}
       </header>
 
-      <EventForm
-        editingEvent={editingEvent}
-        onSubmit={handleSave}
-        onCancelEdit={() => setEditingEvent(null)}
-      />
+      {!user ? (
+        <AuthPanel
+          user={null}
+          onAuthSuccess={handleAuthSuccess}
+          onLogout={handleLogout}
+        />
+      ) : (
+        <EventForm
+          editingEvent={editingEvent}
+          onSubmit={handleSave}
+          onCancelEdit={() => setEditingEvent(null)}
+        />
+      )}
 
       <EventFilters
         search={search}
@@ -105,7 +166,7 @@ export function EventsPage() {
             <p>
               {hasFilters
                 ? "No events match your current filters."
-                : "No events yet. Create the first campus event above."}
+                : "No events yet. Sign in to create the first campus event."}
             </p>
             {hasFilters && (
               <button type="button" className="btn btn-secondary" onClick={handleClearFilters}>
@@ -119,6 +180,7 @@ export function EventsPage() {
               <EventCard
                 key={event.id}
                 event={event}
+                currentUserId={user?.id ?? null}
                 onEdit={setEditingEvent}
                 onDelete={(id) => void handleDelete(id)}
               />

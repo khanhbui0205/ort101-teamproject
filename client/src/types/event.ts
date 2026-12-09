@@ -2,6 +2,11 @@ export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academ
 
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
+export interface EventOrganizer {
+  id: number;
+  name: string;
+}
+
 export interface CampusEvent {
   id: number;
   title: string;
@@ -10,6 +15,8 @@ export interface CampusEvent {
   location: string;
   eventDate: string;
   capacity: number;
+  organizerId: number;
+  organizer?: EventOrganizer;
   createdAt: string;
   updatedAt: string;
 }
@@ -22,4 +29,3 @@ export interface EventPayload {
   eventDate: string;
   capacity: number;
 }
-
