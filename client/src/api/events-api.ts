@@ -79,3 +79,25 @@ export async function deleteEvent(id: number, token: string): Promise<void> {
   });
   return handleResponse<void>(res);
 }
+
+export interface RsvpSummary {
+  eventId: number;
+  rsvpCount: number;
+  hasRsvped: boolean;
+}
+
+export async function rsvpEvent(id: number, token: string): Promise<RsvpSummary> {
+  const res = await fetch(`${BASE_URL}/${id}/rsvp`, {
+    method: "POST",
+    headers: authHeaders(token),
+  });
+  return handleResponse<RsvpSummary>(res);
+}
+
+export async function cancelRsvp(id: number, token: string): Promise<RsvpSummary> {
+  const res = await fetch(`${BASE_URL}/${id}/rsvp`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });
+  return handleResponse<RsvpSummary>(res);
+}

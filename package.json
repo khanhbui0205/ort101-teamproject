@@ -11,7 +11,8 @@
     "build": "npm --workspace=server run build && npm --workspace=client run build",
     "lint": "npm --workspace=server run lint && npm --workspace=client run lint",
     "test": "npm --workspace=server run test && npm --workspace=client run test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "postinstall": "npm --workspace=server run prisma:generate"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
