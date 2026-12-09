@@ -103,6 +103,36 @@ export function EventsPage() {
     }
   }
 
+  async function handleRsvp(id: number) {
+    if (!token) return;
+    setError(null);
+    try {
+      const summary = await eventsApi.rsvpEvent(id, token);
+      setEvents((prev) =>
+        prev.map((ev) =>
+          ev.id === id ? { ...ev, rsvpCount: summary.rsvpCount, hasRsvped: summary.hasRsvped } : ev
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to RSVP");
+    }
+  }
+
+  async function handleCancelRsvp(id: number) {
+    if (!token) return;
+    setError(null);
+    try {
+      const summary = await eventsApi.cancelRsvp(id, token);
+      setEvents((prev) =>
+        prev.map((ev) =>
+          ev.id === id ? { ...ev, rsvpCount: summary.rsvpCount, hasRsvped: summary.hasRsvped } : ev
+        )
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to cancel RSVP");
+    }
+  }
+
   function handleClearFilters() {
     setSearch("");
     setCategory("");
@@ -183,6 +213,8 @@ export function EventsPage() {
                 currentUserId={user?.id ?? null}
                 onEdit={setEditingEvent}
                 onDelete={(id) => void handleDelete(id)}
+                onRsvp={(id) => void handleRsvp(id)}
+                onCancelRsvp={(id) => void handleCancelRsvp(id)}
               />
             ))}
           </div>

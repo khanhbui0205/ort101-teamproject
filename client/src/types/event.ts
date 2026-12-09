@@ -15,6 +15,8 @@ export interface CampusEvent {
   location: string;
   eventDate: string;
   capacity: number;
+  rsvpCount: number;
+  hasRsvped: boolean;
   organizerId: number;
   organizer?: EventOrganizer;
   createdAt: string;

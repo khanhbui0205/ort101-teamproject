@@ -25,9 +25,25 @@ const eventInclude = {
       name: true,
     },
   },
+  rsvps: {
+    select: {
+      userId: true,
+    },
+  },
 };
 
-export async function listEvents(filters: EventListFilters = {}) {
+type EventWithRelations = Awaited<ReturnType<typeof prisma.event.findFirst<{ include: typeof eventInclude }>>>;
+
+function formatEvent(event: NonNullable<EventWithRelations>, requesterId?: number) {
+  const { rsvps, ...rest } = event;
+  return {
+    ...rest,
+    rsvpCount: rsvps.length,
+    hasRsvped: requesterId !== undefined ? rsvps.some((r) => r.userId === requesterId) : false,
+  };
+}
+
+export async function listEvents(filters: EventListFilters = {}, requesterId?: number) {
   const where: {
     category?: string;
     eventDate?: { gte: Date };
@@ -47,19 +63,19 @@ export async function listEvents(filters: EventListFilters = {}) {
   });
 
   const query = filters.q?.trim().toLowerCase();
-  if (!query) {
-    return events;
-  }
+  const filtered = !query
+    ? events
+    : events.filter(
+        (event) =>
+          event.title.toLowerCase().includes(query) ||
+          event.description.toLowerCase().includes(query) ||
+          event.location.toLowerCase().includes(query)
+      );
 
-  return events.filter(
-    (event) =>
-      event.title.toLowerCase().includes(query) ||
-      event.description.toLowerCase().includes(query) ||
-      event.location.toLowerCase().includes(query)
-  );
+  return filtered.map((event) => formatEvent(event, requesterId));
 }
 
-export async function getEventById(id: number) {
+export async function getEventById(id: number, requesterId?: number) {
   const event = await prisma.event.findUnique({
     where: { id },
     include: eventInclude,
@@ -67,11 +83,11 @@ export async function getEventById(id: number) {
   if (!event) {
     throw new AppError(404, "Event not found");
   }
-  return event;
+  return formatEvent(event, requesterId);
 }
 
 export async function createEvent(data: EventInput, organizerId: number) {
-  return prisma.event.create({
+  const created = await prisma.event.create({
     data: {
       title: data.title.trim(),
       description: data.description.trim(),
@@ -83,18 +99,25 @@ export async function createEvent(data: EventInput, organizerId: number) {
     },
     include: eventInclude,
   });
+  return formatEvent(created, organizerId);
 }
 
 export async function updateEvent(id: number, data: EventUpdateInput, requesterId: number) {
-  const existing = await prisma.event.findUnique({ where: { id } });
+  const existing = await prisma.event.findUnique({
+    where: { id },
+    include: { _count: { select: { rsvps: true } } },
+  });
   if (!existing) {
     throw new AppError(404, "Event not found");
   }
   if (existing.organizerId !== requesterId) {
     throw new AppError(403, "You can only modify your own events");
   }
+  if (data.capacity !== undefined && data.capacity < existing._count.rsvps) {
+    throw new AppError(400, "Capacity cannot be less than current RSVP count");
+  }
 
-  return prisma.event.update({
+  const updated = await prisma.event.update({
     where: { id },
     data: {
       ...(data.title !== undefined ? { title: data.title.trim() } : {}),
@@ -106,6 +129,7 @@ export async function updateEvent(id: number, data: EventUpdateInput, requesterI
     },
     include: eventInclude,
   });
+  return formatEvent(updated, requesterId);
 }
 
 export async function deleteEvent(id: number, requesterId: number) {

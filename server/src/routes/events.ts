@@ -1,8 +1,9 @@
-import { Router, Request, Response, NextFunction } from "express";
+import { Router, Response, NextFunction } from "express";
 import { z } from "zod";
 import { AppError } from "../errors";
-import { AuthenticatedRequest, requireAuth } from "../middleware/auth";
+import { AuthenticatedRequest, optionalAuth, requireAuth } from "../middleware/auth";
 import * as eventsService from "../services/events-service";
+import * as rsvpService from "../services/rsvp-service";
 
 export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academic"] as const;
 
@@ -43,7 +44,7 @@ function parseId(raw: string | string[] | undefined): number {
 
 export const eventsRouter = Router();
 
-eventsRouter.get("/", async (req: Request, res: Response, next: NextFunction) => {
+eventsRouter.get("/", optionalAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const rawCategory = typeof req.query.category === "string" && req.query.category.trim() !== ""
       ? req.query.category.trim()
@@ -63,17 +64,17 @@ eventsRouter.get("/", async (req: Request, res: Response, next: NextFunction) =>
       return;
     }
 
-    const events = await eventsService.listEvents(parsed.data);
+    const events = await eventsService.listEvents(parsed.data, req.user?.id);
     res.json(events);
   } catch (err) {
     next(err);
   }
 });
 
-eventsRouter.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+eventsRouter.get("/:id", optionalAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
     const id = parseId(req.params.id);
-    const event = await eventsService.getEventById(id);
+    const event = await eventsService.getEventById(id, req.user?.id);
     res.json(event);
   } catch (err) {
     next(err);
@@ -114,6 +115,26 @@ eventsRouter.delete("/:id", requireAuth, async (req: AuthenticatedRequest, res: 
     const id = parseId(req.params.id);
     await eventsService.deleteEvent(id, req.user!.id);
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.post("/:id/rsvp", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const summary = await rsvpService.rsvpToEvent(id, req.user!.id);
+    res.status(201).json(summary);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.delete("/:id/rsvp", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const summary = await rsvpService.cancelRsvp(id, req.user!.id);
+    res.json(summary);
   } catch (err) {
     next(err);
   }

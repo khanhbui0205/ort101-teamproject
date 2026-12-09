@@ -5,17 +5,29 @@ interface EventCardProps {
   currentUserId: number | null;
   onEdit: (event: CampusEvent) => void;
   onDelete: (id: number) => void;
+  onRsvp: (id: number) => void;
+  onCancelRsvp: (id: number) => void;
 }
 
-export function EventCard({ event, currentUserId, onEdit, onDelete }: EventCardProps) {
+export function EventCard({
+  event,
+  currentUserId,
+  onEdit,
+  onDelete,
+  onRsvp,
+  onCancelRsvp,
+}: EventCardProps) {
   const formattedDate = new Date(event.eventDate).toLocaleString();
   const isOwner = currentUserId !== null && event.organizerId === currentUserId;
+  const isFull = event.rsvpCount >= event.capacity;
 
   return (
     <article className="card event-card">
       <div className="event-card-header">
         <span className="badge">{event.category}</span>
-        <span className="meta">Capacity: {event.capacity}</span>
+        <span className="meta">
+          Seats: {event.rsvpCount} / {event.capacity}
+        </span>
       </div>
       <h3>{event.title}</h3>
       <p className="description">{event.description}</p>
@@ -30,16 +42,34 @@ export function EventCard({ event, currentUserId, onEdit, onDelete }: EventCardP
           <strong>Organizer:</strong> {event.organizer.name}
         </p>
       )}
-      {isOwner && (
-        <div className="card-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => onEdit(event)}>
-            Edit
-          </button>
-          <button type="button" className="btn btn-danger" onClick={() => onDelete(event.id)}>
-            Delete
-          </button>
-        </div>
-      )}
+      <div className="card-actions">
+        {currentUserId !== null && (
+          event.hasRsvped ? (
+            <button type="button" className="btn btn-secondary" onClick={() => onCancelRsvp(event.id)}>
+              Cancel RSVP
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={isFull}
+              onClick={() => onRsvp(event.id)}
+            >
+              {isFull ? "Full" : "RSVP"}
+            </button>
+          )
+        )}
+        {isOwner && (
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => onEdit(event)}>
+              Edit
+            </button>
+            <button type="button" className="btn btn-danger" onClick={() => onDelete(event.id)}>
+              Delete
+            </button>
+          </>
+        )}
+      </div>
     </article>
   );
 }
