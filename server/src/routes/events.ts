@@ -1,0 +1,91 @@
+import { Router, Request, Response, NextFunction } from "express";
+import { z } from "zod";
+import { AppError } from "../errors";
+import * as eventsService from "../services/events-service";
+
+export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academic"] as const;
+
+const createEventSchema = z.object({
+  title: z.string({ required_error: "Title is required" }).trim().min(1, "Title is required").max(120, "Title must be 120 characters or fewer"),
+  description: z.string({ required_error: "Description is required" }).trim().min(1, "Description is required").max(1000, "Description must be 1000 characters or fewer"),
+  category: z.enum(EVENT_CATEGORIES, { errorMap: () => ({ message: "Category must be one of Tech, Music, Sports, Volunteer, Academic" }) }),
+  location: z.string({ required_error: "Location is required" }).trim().min(1, "Location is required").max(120, "Location must be 120 characters or fewer"),
+  eventDate: z.string({ required_error: "Event date is required" }).refine((val) => !Number.isNaN(Date.parse(val)), {
+    message: "Event date must be a valid ISO date",
+  }),
+  capacity: z.coerce.number({ invalid_type_error: "Capacity must be a number" }).int("Capacity must be an integer").min(1, "Capacity must be at least 1").max(5000, "Capacity cannot exceed 5000"),
+});
+
+const updateEventSchema = createEventSchema.partial().refine((obj) => Object.keys(obj).length > 0, {
+  message: "At least one field is required for update",
+});
+
+function parseId(raw: string | string[] | undefined): number {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event id");
+  }
+  return id;
+}
+
+export const eventsRouter = Router();
+
+eventsRouter.get("/", async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    const events = await eventsService.listEvents();
+    res.json(events);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.get("/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const event = await eventsService.getEventById(id);
+    res.json(event);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.post("/", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const parsed = createEventSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
+      return;
+    }
+    const created = await eventsService.createEvent(parsed.data);
+    res.status(201).json(created);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.put("/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const parsed = updateEventSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
+      return;
+    }
+    const updated = await eventsService.updateEvent(id, parsed.data);
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.delete("/:id", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    await eventsService.deleteEvent(id);
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
+

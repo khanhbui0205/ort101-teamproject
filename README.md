@@ -1,0 +1,32 @@
+# Campus Event Hub
+
+A full-stack campus event discovery and RSVP web application built with React, Vite, TypeScript, Express, Prisma, SQLite, and Zod.
+
+## Prerequisites
+- Node.js 20+ (tested on Node v24)
+- npm 10+
+
+## Local Setup & Run
+1. Install all workspace dependencies:
+   ```bash
+   npm install
+   ```
+2. Configure environment variables:
+   ```bash
+   cp .env.example server/.env
+   ```
+   *(On Windows PowerShell: `Copy-Item .env.example server/.env`)*
+3. Generate Prisma client and run the SQLite migration:
+   ```bash
+   npm --workspace=server exec -- prisma migrate dev --name init
+   ```
+4. Start both the backend (`http://localhost:3000`) and frontend (`http://localhost:5173`):
+   ```bash
+   npm run dev
+   ```
+5. Open `http://localhost:5173` in your browser.
+
+## Useful Commands
+- `npm run lint` — run TypeScript checks across `client` and `server`
+- `npm run build` — compile `server` and build `client` for production
+
