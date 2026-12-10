@@ -10,3 +10,11 @@
 - **What was wrong / what I changed:** Asked why `q` filtering ran in TypeScript rather than Prisma `contains` (PR #2 comment #1) and confirmed it was a deliberate SQLite compatibility choice.
 - **What I learned:** Asking "why" on unusual code in a diff reveals important database constraints that should be documented for the whole team.
 
+### 2026-12-09 – Session 6: Design Tokens, Generated UI Integration & Accessibility (Reviewer → QA/Test Lead)
+- **Goal:** Integrate the generated summary strip component with real API state, introduce `client/src/styles/tokens.css`, and pass responsive/a11y checks.
+- **Key prompt(s):** `Integrate client/src/components/generated/EventStatsBar.tsx into EventsPage using live events, create styles/tokens.css, and audit client/src for accessibility issues.`
+- **What the agent did:** Created `tokens.css`, refactored `App.css` to use CSS variables and `minmax(min(100%, ...))`, added `:focus-visible` outlines, and added `EventStatsBar.test.tsx`.
+- **What I checked:** Ran `npm test` and `npm run test:e2e` to confirm zero Playwright locator regressions after the UI update.
+- **What was wrong / what I changed:** Initial grid rules (`minmax(290px, 1fr)`) risked slight overflow on narrow screens when combined with card padding; switched to `minmax(min(100%, 290px), 1fr)` and ensured 40px minimum button tap target height.
+- **What I learned:** An app generator produces fast visual mockups, but integrating tokens and mobile/a11y constraints into the real codebase requires strict CSS discipline.
+

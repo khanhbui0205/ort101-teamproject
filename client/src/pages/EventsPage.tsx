@@ -6,6 +6,7 @@ import { AuthPanel } from "../components/AuthPanel";
 import { EventCard } from "../components/EventCard";
 import { EventFilters } from "../components/EventFilters";
 import { EventForm } from "../components/EventForm";
+import { EventStatsBar } from "../components/generated/EventStatsBar";
 import type { AuthResponse, AuthUser } from "../types/auth";
 import type { CampusEvent, EventPayload } from "../types/event";
 
@@ -188,6 +189,8 @@ export function EventsPage() {
         onClear={handleClearFilters}
       />
 
+      <EventStatsBar events={events} isAuthenticated={user !== null} />
+
       {error && (
         <p className="error-banner" role="alert">
           {error}
@@ -195,7 +198,7 @@ export function EventsPage() {
       )}
 
       <section aria-label="Upcoming Campus Events">
-        <h2>Campus Events ({events.length})</h2>
+        <h2 aria-live="polite">Campus Events ({events.length})</h2>
         {loading ? (
           <p>Loading events...</p>
         ) : events.length === 0 ? (
