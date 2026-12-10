@@ -18,3 +18,14 @@
 - **What was wrong / what I changed:** Initial grid rules (`minmax(290px, 1fr)`) risked slight overflow on narrow screens when combined with card padding; switched to `minmax(min(100%, 290px), 1fr)` and ensured 40px minimum button tap target height.
 - **What I learned:** An app generator produces fast visual mockups, but integrating tokens and mobile/a11y constraints into the real codebase requires strict CSS discipline.
 
+---
+
+## Final reflection (Session 10)
+1. **How my way of working changed (S1 → S9):** Shifted from skimming generated code to reading diffs line by line using our `code-reviewer` subagent and verifying UI changes against `tokens.css` and `375 px` mobile responsiveness.
+2. **Saved vs. cost time:** Integrating `EventStatsBar.tsx` and CSS design tokens was fast; catching a strict-mode label collision (`Category` vs. `Filter by category`) in Playwright reminded us to verify accessible labels whenever forms grow.
+3. **Code I can explain line by line:** `client/src/styles/tokens.css`, `client/src/App.css`, `client/src/components/generated/EventStatsBar.tsx`, and `client/src/tests/EventStatsBar.test.tsx`.
+4. **Personal rules for coding agents:**
+   - Read every changed line in `git diff` and ask "why" on unexpected workarounds.
+   - Enforce design tokens and keyboard accessibility (`:focus-visible`, `<label>`) on every UI PR.
+   - Re-run Playwright E2E after every layout or label change.
+

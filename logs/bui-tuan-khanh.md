@@ -34,4 +34,15 @@
 - **What was wrong / what I changed:** Kept SQLite `schema.prisma` as the local/CI test schema alongside `schema.prod.prisma` (PostgreSQL) because generating Prisma Client from PostgreSQL would break local/CI SQLite test suites without a running Postgres server.
 - **What I learned:** Fail-fast startup env validation plus a DB-backed `/health` endpoint cut incident diagnosis time down to seconds.
 
+---
+
+## Final reflection (Session 10)
+1. **How my way of working changed (S1 → S9):** Moved from ad-hoc prompts to maintaining `CLAUDE.md` as living project memory, enforcing small feature branches, and requiring regression tests for every bug and security fix.
+2. **Saved vs. cost time:** Generating the initial Prisma + Express + React workspace and Pino logging saved a full day; upgrading `prisma` / `zod` without immediately running `prisma generate` caused temporary `tsc` type failures until we updated the workflow.
+3. **Code I can explain line by line:** `server/src/app.ts`, `server/src/services/events-service.ts`, `server/src/services/rsvp-service.ts`, `server/src/middleware/rate-limit.ts`, and `server/src/config/env.ts`.
+4. **Personal rules for coding agents:**
+   - Update `CLAUDE.md` every time the agent hits a real tool or database constraint.
+   - Never suppress scanner warnings (`// nosemgrep`); fix the dependency or root cause.
+   - Keep test and production configs cross-platform (`env` objects, isolated DBs).
+
  

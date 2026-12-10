@@ -18,3 +18,14 @@
 - **What was wrong / what I changed:** Caught a weak auth test draft that checked `expect(res.status).toBeDefined()` on the happy path only; replaced it in `server/tests/auth.test.ts` with exact `201`/`400`/`401`/`409` checks and `not.toHaveProperty("passwordHash")`. Also added `postinstall` (`prisma generate`) so CI generates Prisma Client automatically.
 - **What I learned:** Committing failing tests before asking the agent to implement code prevents the agent from writing tests that merely mirror existing bugs.
 
+---
+
+## Final reflection (Session 10)
+1. **How my way of working changed (S1 → S9):** Stopped letting the agent write tests after the implementation (which often produces shallow happy-path assertions) and started writing failing acceptance tests first (`e4bf1c0`).
+2. **Saved vs. cost time:** Playwright's `webServer` automation saved manual multi-terminal E2E runs; an initial weak AI-generated auth test (`toBeDefined()`) would have masked missing `passwordHash` and `409` checks if we hadn't audited every assertion.
+3. **Code I can explain line by line:** `server/tests/rsvp.test.ts`, `server/tests/auth.test.ts`, `e2e/campus-event-hub.spec.ts`, and `client/src/tests/EventCard.test.tsx`.
+4. **Personal rules for coding agents:**
+   - Commit failing acceptance tests before asking the agent to implement a feature.
+   - Explicitly forbid the agent from editing test files to make them pass.
+   - Hunt for weak assertions (`toBeDefined()`, missing error cases) in every PR.
+
