@@ -8,14 +8,32 @@ import * as rsvpService from "../services/rsvp-service";
 export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academic"] as const;
 
 const createEventSchema = z.object({
-  title: z.string({ required_error: "Title is required" }).trim().min(1, "Title is required").max(120, "Title must be 120 characters or fewer"),
-  description: z.string({ required_error: "Description is required" }).trim().min(1, "Description is required").max(1000, "Description must be 1000 characters or fewer"),
-  category: z.enum(EVENT_CATEGORIES, { errorMap: () => ({ message: "Category must be one of Tech, Music, Sports, Volunteer, Academic" }) }),
-  location: z.string({ required_error: "Location is required" }).trim().min(1, "Location is required").max(120, "Location must be 120 characters or fewer"),
-  eventDate: z.string({ required_error: "Event date is required" }).refine((val) => !Number.isNaN(Date.parse(val)), {
+  title: z
+    .string("Title is required")
+    .trim()
+    .min(1, "Title is required")
+    .max(120, "Title must be 120 characters or fewer"),
+  description: z
+    .string("Description is required")
+    .trim()
+    .min(1, "Description is required")
+    .max(1000, "Description must be 1000 characters or fewer"),
+  category: z.enum(EVENT_CATEGORIES, {
+    message: "Category must be one of Tech, Music, Sports, Volunteer, Academic",
+  }),
+  location: z
+    .string("Location is required")
+    .trim()
+    .min(1, "Location is required")
+    .max(120, "Location must be 120 characters or fewer"),
+  eventDate: z.string("Event date is required").refine((val) => !Number.isNaN(Date.parse(val)), {
     message: "Event date must be a valid ISO date",
   }),
-  capacity: z.coerce.number({ invalid_type_error: "Capacity must be a number" }).int("Capacity must be an integer").min(1, "Capacity must be at least 1").max(5000, "Capacity cannot exceed 5000"),
+  capacity: z.coerce
+    .number("Capacity must be a number")
+    .int("Capacity must be an integer")
+    .min(1, "Capacity must be at least 1")
+    .max(5000, "Capacity cannot exceed 5000"),
 });
 
 const updateEventSchema = createEventSchema.partial().refine((obj) => Object.keys(obj).length > 0, {
@@ -24,16 +42,18 @@ const updateEventSchema = createEventSchema.partial().refine((obj) => Object.key
 
 const listEventsQuerySchema = z.object({
   q: z.string().trim().optional(),
-  category: z.enum(EVENT_CATEGORIES, {
-    errorMap: () => ({ message: "Category must be one of Tech, Music, Sports, Volunteer, Academic" }),
-  }).optional(),
+  category: z
+    .enum(EVENT_CATEGORIES, {
+      message: "Category must be one of Tech, Music, Sports, Volunteer, Academic",
+    })
+    .optional(),
   upcoming: z
     .enum(["true", "false"])
     .optional()
     .transform((val) => val === "true"),
   scope: z
     .enum(["all", "mine", "rsvped"], {
-      errorMap: () => ({ message: "Scope must be one of all, mine, rsvped" }),
+      message: "Scope must be one of all, mine, rsvped",
     })
     .optional(),
 });
@@ -51,15 +71,18 @@ export const eventsRouter = Router();
 
 eventsRouter.get("/", optionalAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
   try {
-    const rawCategory = typeof req.query.category === "string" && req.query.category.trim() !== ""
-      ? req.query.category.trim()
-      : undefined;
-    const rawUpcoming = typeof req.query.upcoming === "string" && req.query.upcoming.trim() !== ""
-      ? req.query.upcoming.trim()
-      : undefined;
-    const rawScope = typeof req.query.scope === "string" && req.query.scope.trim() !== ""
-      ? req.query.scope.trim()
-      : undefined;
+    const rawCategory =
+      typeof req.query.category === "string" && req.query.category.trim() !== ""
+        ? req.query.category.trim()
+        : undefined;
+    const rawUpcoming =
+      typeof req.query.upcoming === "string" && req.query.upcoming.trim() !== ""
+        ? req.query.upcoming.trim()
+        : undefined;
+    const rawScope =
+      typeof req.query.scope === "string" && req.query.scope.trim() !== ""
+        ? req.query.scope.trim()
+        : undefined;
 
     const parsed = listEventsQuerySchema.safeParse({
       q: typeof req.query.q === "string" ? req.query.q : undefined,
@@ -69,7 +92,7 @@ eventsRouter.get("/", optionalAuth, async (req: AuthenticatedRequest, res: Respo
     });
 
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid filter query" });
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid filter query" });
       return;
     }
 
@@ -99,7 +122,7 @@ eventsRouter.post("/", requireAuth, async (req: AuthenticatedRequest, res: Respo
   try {
     const parsed = createEventSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid event payload" });
       return;
     }
     const created = await eventsService.createEvent(parsed.data, req.user!.id);
@@ -114,7 +137,7 @@ eventsRouter.put("/:id", requireAuth, async (req: AuthenticatedRequest, res: Res
     const id = parseId(req.params.id);
     const parsed = updateEventSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid event payload" });
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid event payload" });
       return;
     }
     const updated = await eventsService.updateEvent(id, parsed.data, req.user!.id);
