@@ -26,4 +26,12 @@
 - **What was wrong / what I changed:** During the Zod v4 upgrade, old `required_error` and `error.errors` calls failed TypeScript checks; updated both route schemas to Zod v4 APIs and verified all existing validation messages still matched tests.
 - **What I learned:** Resolving root dependency ranges and validating fixes with regression tests is much safer than suppressing scanner warnings.
 
+### 2026-12-10 – Session 9: Production Readiness, Logging & Incident Drill (Security & DevOps Lead)
+- **Goal:** Add Pino structured JSON logging, DB-backed `/health` check, fail-fast env validation, PostgreSQL prod schema, runbook, and incident drill postmortem.
+- **Key prompt(s):** `Add GET /health checking DB, Pino JSON request logs with requestId, fail-fast env validation, and PostgreSQL schema for production.`
+- **What the agent did:** Created `config/env.ts`, `logger.ts`, updated `app.ts` and `index.ts`, added `schema.prod.prisma`, `render.yaml`, `client/vercel.json`, `ops.test.ts`, `docs/runbook.md`, and `docs/postmortem-drill.md`.
+- **What I checked:** Validated `schema.prod.prisma`, ran `npm run lint`, `npm test` (29 tests passing), and verified CORS blocking + `/health` in `ops.test.ts`.
+- **What was wrong / what I changed:** Kept SQLite `schema.prisma` as the local/CI test schema alongside `schema.prod.prisma` (PostgreSQL) because generating Prisma Client from PostgreSQL would break local/CI SQLite test suites without a running Postgres server.
+- **What I learned:** Fail-fast startup env validation plus a DB-backed `/health` endpoint cut incident diagnosis time down to seconds.
+
  

@@ -1,6 +1,7 @@
+import { API_BASE_URL } from "./base";
 import type { CampusEvent, EventPayload } from "../types/event";
 
-const BASE_URL = "/api/events";
+const BASE_URL = `${API_BASE_URL}/api/events`;
 
 export type EventScope = "all" | "mine" | "rsvped";
 

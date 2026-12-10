@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "build:prod": "prisma generate --schema=prisma/schema.prod.prisma && tsc",
     "lint": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "start": "node dist/index.js",
     "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma db push --schema=prisma/schema.prod.prisma"
   },
   "dependencies": {
     "@prisma/client": "^6.12.0",
@@ -19,6 +21,7 @@
     "express": "^4.21.2",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
