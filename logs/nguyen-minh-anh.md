@@ -26,3 +26,14 @@
 - **What was wrong / what I changed:** Rejected the AI's false-positive `DOMPurify` suggestion because React already escapes `{event.title}`.
 - **What I learned:** AI review excels at mechanical format/spec checks (RFC escaping, missing test props) while humans catch keyboard UX expectations and framework false positives.
 
+---
+
+## Final reflection (Session 10)
+1. **How my way of working changed (S1 → S9):** In Session 1 I wrote short prompts and fixed unrequested choices afterward. By Session 5 I moved to spec-driven prompts (`docs/PRD.md`), read-only review subagents, and checking acceptance criteria line by line before approving code.
+2. **Saved vs. cost time:** Having the agent scaffold `EventFilters.tsx` and `.ics` escaping saved hours of boilerplate, whereas letting an unreviewed query schema reject blank `category=""` strings cost extra debugging time until we checked the exact input shape.
+3. **Code I can explain line by line:** `docs/PRD.md`, `client/src/components/EventFilters.tsx`, and `server/src/routes/events.ts` query normalization. I rely more on `bui-tuan-khanh` to walk through Prisma transaction internals in `rsvp-service.ts`.
+4. **Personal rules for coding agents:**
+   - Never approve multi-file edits without a written plan mapped to acceptance criteria.
+   - Review every PR diff personally and run a separate read-only review pass.
+   - Verify framework defaults (like React JSX escaping) before accepting AI suggestions.
+
