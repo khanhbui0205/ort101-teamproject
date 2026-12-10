@@ -1,28 +1,57 @@
+import type { EventScope } from "../api/events-api";
 import { EVENT_CATEGORIES } from "../types/event";
 
 interface EventFiltersProps {
   search: string;
   category: string;
   upcomingOnly: boolean;
+  scope: EventScope;
+  isAuthenticated: boolean;
   onSearchChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
   onUpcomingChange: (value: boolean) => void;
+  onScopeChange: (scope: EventScope) => void;
   onClear: () => void;
 }
+
+const SCOPE_OPTIONS: { value: EventScope; label: string }[] = [
+  { value: "all", label: "All Events" },
+  { value: "mine", label: "My Events" },
+  { value: "rsvped", label: "My RSVPs" },
+];
 
 export function EventFilters({
   search,
   category,
   upcomingOnly,
+  scope,
+  isAuthenticated,
   onSearchChange,
   onCategoryChange,
   onUpcomingChange,
+  onScopeChange,
   onClear,
 }: EventFiltersProps) {
-  const hasActiveFilters = Boolean(search.trim() || category || upcomingOnly);
+  const hasActiveFilters = Boolean(search.trim() || category || upcomingOnly || scope !== "all");
 
   return (
     <section className="card filter-bar" aria-label="Filter events">
+      {isAuthenticated && (
+        <div className="scope-tabs" role="tablist" aria-label="Event view scope">
+          {SCOPE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              role="tab"
+              aria-selected={scope === opt.value}
+              className={`btn ${scope === opt.value ? "btn-primary" : "btn-secondary"}`}
+              onClick={() => onScopeChange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="filter-grid">
         <div className="field">
           <label htmlFor="filter-search">Search events</label>
@@ -69,4 +98,3 @@ export function EventFilters({
     </section>
   );
 }
-

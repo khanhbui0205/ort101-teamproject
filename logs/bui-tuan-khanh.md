@@ -18,3 +18,4 @@
 - **What was wrong / what I changed:** Replaced inline Unix `DATABASE_URL=...` command strings in `playwright.config.ts` with Playwright's cross-platform `webServer.env` option so E2E tests pass on both Windows and Ubuntu CI runners.
 - **What I learned:** Test configuration must be cross-platform (`env` objects and Node `globalSetup`) or CI and Windows developers will see different failures.
 
+ 
