@@ -18,3 +18,11 @@
 - **What was wrong / what I changed:** Ensured the rate-limiter test threshold in `NODE_ENV=test` doesn't block parallel integration test suites while enforcing `20 req / 15m` in production.
 - **What I learned:** Security rules in `CLAUDE.md` help prevent future agent edits from re-introducing missing validation or unpinned JWT checks.
 
+### 2026-12-10 – Session 9: Deployment Manifests & CORS/API Base Wiring (Tech Lead)
+- **Goal:** Ensure frontend production builds connect cleanly to `VITE_API_URL` and backend CORS rejects unauthorized origins.
+- **Key prompt(s):** `Update client/src/api/ to support VITE_API_URL in production builds while preserving Vite proxy in local dev and Playwright E2E.`
+- **What the agent did:** Added `client/src/api/base.ts`, `client/vercel.json`, `render.yaml`, and strict `getAllowedOrigins()` CORS check in `server/src/app.ts`.
+- **What I checked:** Verified `npm run test:e2e`, `npm run build`, and `ops.test.ts` CORS test (`403` on disallowed origin).
+- **What was wrong / what I changed:** Stripped trailing slashes from `VITE_API_URL` in `base.ts` so `https://api.example.com/` won't produce double slashes `//api/events`.
+- **What I learned:** Separating `API_BASE_URL` configuration in one helper keeps dev proxies, Playwright E2E, and Vercel production builds working from the same codebase.
+

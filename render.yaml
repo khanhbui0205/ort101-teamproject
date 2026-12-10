@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: campus-event-hub-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm --workspace=server run build:prod
+    startCommand: npm --workspace=server run prisma:deploy && npm --workspace=server run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
