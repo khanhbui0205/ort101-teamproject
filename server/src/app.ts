@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
+import helmet from "helmet";
 import { AppError } from "./errors";
 import { authRouter } from "./routes/auth";
 import { eventsRouter } from "./routes/events";
@@ -7,9 +8,10 @@ import { eventsRouter } from "./routes/events";
 export function createApp() {
   const app = express();
 
+  app.use(helmet());
   const allowedOrigin = process.env.CORS_ORIGIN || "http://localhost:5173";
   app.use(cors({ origin: allowedOrigin }));
-  app.use(express.json());
+  app.use(express.json({ limit: "100kb" }));
 
   app.get("/api/health", (_req: Request, res: Response) => {
     res.json({ status: "ok" });

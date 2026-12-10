@@ -1,26 +1,39 @@
 import { Router, Response, NextFunction } from "express";
 import { z } from "zod";
 import { AuthenticatedRequest, requireAuth } from "../middleware/auth";
+import { createRateLimiter } from "../middleware/rate-limit";
 import * as authService from "../services/auth-service";
 
 const registerSchema = z.object({
-  name: z.string({ required_error: "Name is required" }).trim().min(1, "Name is required").max(80, "Name must be 80 characters or fewer"),
-  email: z.string({ required_error: "Email is required" }).trim().email("Valid email is required"),
-  password: z.string({ required_error: "Password is required" }).min(6, "Password must be at least 6 characters"),
+  name: z
+    .string("Name is required")
+    .trim()
+    .min(1, "Name is required")
+    .max(80, "Name must be 80 characters or fewer"),
+  email: z.string("Email is required").trim().email("Valid email is required"),
+  password: z
+    .string("Password is required")
+    .min(6, "Password must be at least 6 characters")
+    .max(72, "Password must be 72 characters or fewer"),
 });
 
 const loginSchema = z.object({
-  email: z.string({ required_error: "Email is required" }).trim().email("Valid email is required"),
-  password: z.string({ required_error: "Password is required" }).min(1, "Password is required"),
+  email: z.string("Email is required").trim().email("Valid email is required"),
+  password: z.string("Password is required").min(1, "Password is required"),
+});
+
+const authLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.AUTH_RATE_LIMIT_MAX || (process.env.NODE_ENV === "test" ? 1000 : 20)),
 });
 
 export const authRouter = Router();
 
-authRouter.post("/register", async (req, res: Response, next: NextFunction) => {
+authRouter.post("/register", authLimiter, async (req, res: Response, next: NextFunction) => {
   try {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid registration input" });
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid registration input" });
       return;
     }
     const result = await authService.registerUser(parsed.data);
@@ -30,11 +43,11 @@ authRouter.post("/register", async (req, res: Response, next: NextFunction) => {
   }
 });
 
-authRouter.post("/login", async (req, res: Response, next: NextFunction) => {
+authRouter.post("/login", authLimiter, async (req, res: Response, next: NextFunction) => {
   try {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid login input" });
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid login input" });
       return;
     }
     const result = await authService.loginUser(parsed.data);
@@ -52,4 +65,3 @@ authRouter.get("/me", requireAuth, async (req: AuthenticatedRequest, res: Respon
     next(err);
   }
 });
-

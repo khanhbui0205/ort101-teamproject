@@ -27,13 +27,16 @@ function getJwtSecret(): string {
 
 function signToken(user: AuthUser): string {
   return jwt.sign({ sub: user.id, email: user.email, name: user.name }, getJwtSecret(), {
+    algorithm: "HS256",
     expiresIn: "7d",
   });
 }
 
 export function verifyAuthToken(token: string): AuthUser {
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as unknown as {
+    const decoded = jwt.verify(token, getJwtSecret(), {
+      algorithms: ["HS256"],
+    }) as unknown as {
       sub: number;
       email: string;
       name: string;

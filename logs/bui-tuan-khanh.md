@@ -18,4 +18,12 @@
 - **What was wrong / what I changed:** Replaced inline Unix `DATABASE_URL=...` command strings in `playwright.config.ts` with Playwright's cross-platform `webServer.env` option so E2E tests pass on both Windows and Ubuntu CI runners.
 - **What I learned:** Test configuration must be cross-platform (`env` objects and Node `globalSetup`) or CI and Windows developers will see different failures.
 
+### 2026-12-10 – Session 7: Security Audit, Dependency Remediation & Hardening (Security & DevOps Lead)
+- **Goal:** Run `npm audit` and a full security code review, fix 3+ root-cause issues with tests, and add security scans to CI and `CLAUDE.md`.
+- **Key prompt(s):** `Do a security review of this repository...` and `Fix each finding at the root cause and add a test that would have caught it.`
+- **What the agent did:** Upgraded `zod` to `^4.6.7`, pinned `prisma@6.12.0`, added `helmet()`, `100kb` JSON limit, `HS256` JWT pinning, 72-char password cap, auth rate limiting, and `server/tests/security.test.ts`.
+- **What I checked:** Re-ran `npm audit --workspaces` (`0 vulnerabilities`), `npm test` (25 tests passing), and read every security diff line.
+- **What was wrong / what I changed:** During the Zod v4 upgrade, old `required_error` and `error.errors` calls failed TypeScript checks; updated both route schemas to Zod v4 APIs and verified all existing validation messages still matched tests.
+- **What I learned:** Resolving root dependency ranges and validating fixes with regression tests is much safer than suppressing scanner warnings.
+
  
