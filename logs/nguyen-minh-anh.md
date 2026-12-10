@@ -18,3 +18,11 @@
 - **What was wrong / what I changed:** The initial `GET /api/events?scope=mine` implementation returned all events when `req.user` was missing instead of returning `401`; the `code-reviewer` subagent flagged this and we added the explicit `401` guard.
 - **What I learned:** Limiting a reviewer subagent to read-only tools forces clean separation between diagnosis and code edits.
 
+### 2026-12-10 – Session 8: Human vs. AI Code Review Comparison (Reviewer)
+- **Goal:** Run a structured human review before AI review on `feat/event-detail-modal` and compare findings with data in `docs/review-comparison.md`.
+- **Key prompt(s):** `Review the changes in this branch compared to main (git diff main...HEAD). Give findings as [category] file:line - problem - why it matters - suggested fix.`
+- **What the agent did:** Flagged missing RFC 5545 escaping in `buildEventIcs`, missing `onViewDetails` in `EventCard.test.tsx`, and one false-positive XSS alert on React JSX text.
+- **What I checked:** Verified all 6 review findings, added `Escape` key closing in `EventDetailModal.tsx`, and added `client/src/tests/ics.test.ts`.
+- **What was wrong / what I changed:** Rejected the AI's false-positive `DOMPurify` suggestion because React already escapes `{event.title}`.
+- **What I learned:** AI review excels at mechanical format/spec checks (RFC escaping, missing test props) while humans catch keyboard UX expectations and framework false positives.
+

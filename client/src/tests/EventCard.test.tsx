@@ -29,6 +29,7 @@ describe("EventCard", () => {
       <EventCard
         event={sampleEvent}
         currentUserId={99}
+        onViewDetails={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
         onRsvp={onRsvp}
@@ -49,6 +50,7 @@ describe("EventCard", () => {
       <EventCard
         event={{ ...sampleEvent, rsvpCount: 2, hasRsvped: false }}
         currentUserId={10}
+        onViewDetails={vi.fn()}
         onEdit={vi.fn()}
         onDelete={vi.fn()}
         onRsvp={vi.fn()}

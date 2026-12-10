@@ -4,6 +4,7 @@ import * as eventsApi from "../api/events-api";
 import type { EventScope } from "../api/events-api";
 import { AuthPanel } from "../components/AuthPanel";
 import { EventCard } from "../components/EventCard";
+import { EventDetailModal } from "../components/EventDetailModal";
 import { EventFilters } from "../components/EventFilters";
 import { EventForm } from "../components/EventForm";
 import { EventStatsBar } from "../components/generated/EventStatsBar";
@@ -17,6 +18,7 @@ export function EventsPage() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [events, setEvents] = useState<CampusEvent[]>([]);
   const [editingEvent, setEditingEvent] = useState<CampusEvent | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<CampusEvent | null>(null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [upcomingOnly, setUpcomingOnly] = useState(false);
@@ -221,6 +223,7 @@ export function EventsPage() {
                 key={event.id}
                 event={event}
                 currentUserId={user?.id ?? null}
+                onViewDetails={setSelectedEvent}
                 onEdit={setEditingEvent}
                 onDelete={(id) => void handleDelete(id)}
                 onRsvp={(id) => void handleRsvp(id)}
@@ -230,6 +233,8 @@ export function EventsPage() {
           </div>
         )}
       </section>
+
+      <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
     </main>
   );
 }

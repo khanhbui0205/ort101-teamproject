@@ -3,6 +3,7 @@ import type { CampusEvent } from "../types/event";
 interface EventCardProps {
   event: CampusEvent;
   currentUserId: number | null;
+  onViewDetails: (event: CampusEvent) => void;
   onEdit: (event: CampusEvent) => void;
   onDelete: (id: number) => void;
   onRsvp: (id: number) => void;
@@ -12,6 +13,7 @@ interface EventCardProps {
 export function EventCard({
   event,
   currentUserId,
+  onViewDetails,
   onEdit,
   onDelete,
   onRsvp,
@@ -43,6 +45,9 @@ export function EventCard({
         </p>
       )}
       <div className="card-actions">
+        <button type="button" className="btn btn-secondary" onClick={() => onViewDetails(event)}>
+          Details
+        </button>
         {currentUserId !== null && (
           event.hasRsvped ? (
             <button type="button" className="btn btn-secondary" onClick={() => onCancelRsvp(event.id)}>
