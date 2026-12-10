@@ -32,3 +32,12 @@ A full-stack campus event discovery and RSVP web application built with React, V
 - `npm run lint` — run TypeScript checks across `client` and `server`
 - `npm run build` — compile `server` and build `client` for production
 
+## Team Roles (Rotated after Session 6)
+| Member (Sample) | Sessions 1–6 Role | Sessions 7–10 Role |
+|-----------------|-------------------|--------------------|
+| Nguyen Minh Anh (`SE180001`) | Product/Spec owner | Reviewer |
+| Bui Tuan Khanh (`SE180002`) | Tech lead | Security & DevOps lead |
+| Tran Gia Bao (`SE180003`) | QA/Test lead | Product/Spec owner |
+| Le Thao Vy (`SE180004`) | Security & DevOps lead | Tech lead |
+| Pham Duc Thinh (`SE180005`) | Reviewer | QA/Test lead |
+

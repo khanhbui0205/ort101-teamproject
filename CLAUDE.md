@@ -41,6 +41,7 @@ npm --workspace=server exec -- prisma migrate dev    # apply DB schema changes l
 - Validate every request body and query with `zod` in the route/validator before calling services.
 - Return errors consistently as `{ "error": "<message>" }` with the appropriate HTTP status (`400`, `401`, `403`, `404`, `409`).
 - Name files in kebab-case (or standard Vite conventions); React components in PascalCase.
+- Use only the tokens in `client/src/styles/tokens.css` for colours and spacing.
 - Only implement what is asked for the current story; list extra ideas separately.
 - Never use `mode: "insensitive"` in Prisma SQLite queries; filter case-insensitively in the service layer.
 - Enforce authentication and ownership (`entity.organizerId !== req.user.id` → `403`) on the server, never only in the UI.
