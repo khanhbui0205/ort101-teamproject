@@ -16,6 +16,7 @@ export interface EventListFilters {
   q?: string;
   category?: string;
   upcoming?: boolean;
+  scope?: "all" | "mine" | "rsvped";
 }
 
 const eventInclude = {
@@ -47,6 +48,8 @@ export async function listEvents(filters: EventListFilters = {}, requesterId?: n
   const where: {
     category?: string;
     eventDate?: { gte: Date };
+    organizerId?: number;
+    rsvps?: { some: { userId: number } };
   } = {};
 
   if (filters.category) {
@@ -54,6 +57,12 @@ export async function listEvents(filters: EventListFilters = {}, requesterId?: n
   }
   if (filters.upcoming) {
     where.eventDate = { gte: new Date() };
+  }
+  if (filters.scope === "mine" && requesterId !== undefined) {
+    where.organizerId = requesterId;
+  }
+  if (filters.scope === "rsvped" && requesterId !== undefined) {
+    where.rsvps = { some: { userId: requesterId } };
   }
 
   const events = await prisma.event.findMany({

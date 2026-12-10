@@ -2,10 +2,13 @@ import type { CampusEvent, EventPayload } from "../types/event";
 
 const BASE_URL = "/api/events";
 
+export type EventScope = "all" | "mine" | "rsvped";
+
 export interface EventFilterParams {
   q?: string;
   category?: string;
   upcoming?: boolean;
+  scope?: EventScope;
 }
 
 async function handleResponse<T>(res: Response): Promise<T> {
@@ -36,6 +39,9 @@ export async function fetchEvents(
   }
   if (filters.upcoming) {
     params.set("upcoming", "true");
+  }
+  if (filters.scope && filters.scope !== "all") {
+    params.set("scope", filters.scope);
   }
   const qs = params.toString();
   const res = await fetch(qs ? `${BASE_URL}?${qs}` : BASE_URL, {

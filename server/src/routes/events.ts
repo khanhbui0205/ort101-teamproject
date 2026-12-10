@@ -31,6 +31,11 @@ const listEventsQuerySchema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((val) => val === "true"),
+  scope: z
+    .enum(["all", "mine", "rsvped"], {
+      errorMap: () => ({ message: "Scope must be one of all, mine, rsvped" }),
+    })
+    .optional(),
 });
 
 function parseId(raw: string | string[] | undefined): number {
@@ -52,15 +57,24 @@ eventsRouter.get("/", optionalAuth, async (req: AuthenticatedRequest, res: Respo
     const rawUpcoming = typeof req.query.upcoming === "string" && req.query.upcoming.trim() !== ""
       ? req.query.upcoming.trim()
       : undefined;
+    const rawScope = typeof req.query.scope === "string" && req.query.scope.trim() !== ""
+      ? req.query.scope.trim()
+      : undefined;
 
     const parsed = listEventsQuerySchema.safeParse({
       q: typeof req.query.q === "string" ? req.query.q : undefined,
       category: rawCategory,
       upcoming: rawUpcoming,
+      scope: rawScope,
     });
 
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid filter query" });
+      return;
+    }
+
+    if ((parsed.data.scope === "mine" || parsed.data.scope === "rsvped") && !req.user) {
+      res.status(401).json({ error: "Authentication required" });
       return;
     }
 

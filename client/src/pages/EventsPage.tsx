@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import * as authApi from "../api/auth-api";
 import * as eventsApi from "../api/events-api";
+import type { EventScope } from "../api/events-api";
 import { AuthPanel } from "../components/AuthPanel";
 import { EventCard } from "../components/EventCard";
 import { EventFilters } from "../components/EventFilters";
@@ -18,6 +19,7 @@ export function EventsPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [upcomingOnly, setUpcomingOnly] = useState(false);
+  const [scope, setScope] = useState<EventScope>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,7 +51,7 @@ export function EventsPage() {
     setError(null);
     try {
       const data = await eventsApi.fetchEvents(
-        { q: search, category, upcoming: upcomingOnly },
+        { q: search, category, upcoming: upcomingOnly, scope },
         token
       );
       setEvents(data);
@@ -58,7 +60,7 @@ export function EventsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, category, upcomingOnly, token]);
+  }, [search, category, upcomingOnly, scope, token]);
 
   useEffect(() => {
     void loadEvents();
@@ -75,6 +77,7 @@ export function EventsPage() {
     setToken(null);
     setUser(null);
     setEditingEvent(null);
+    setScope("all");
   }
 
   async function handleSave(payload: EventPayload) {
@@ -137,9 +140,10 @@ export function EventsPage() {
     setSearch("");
     setCategory("");
     setUpcomingOnly(false);
+    setScope("all");
   }
 
-  const hasFilters = Boolean(search.trim() || category || upcomingOnly);
+  const hasFilters = Boolean(search.trim() || category || upcomingOnly || scope !== "all");
 
   return (
     <main className="container">
@@ -175,9 +179,12 @@ export function EventsPage() {
         search={search}
         category={category}
         upcomingOnly={upcomingOnly}
+        scope={scope}
+        isAuthenticated={user !== null}
         onSearchChange={setSearch}
         onCategoryChange={setCategory}
         onUpcomingChange={setUpcomingOnly}
+        onScopeChange={setScope}
         onClear={handleClearFilters}
       />
 

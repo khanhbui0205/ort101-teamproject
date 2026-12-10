@@ -10,3 +10,11 @@
 - **What was wrong / what I changed:** Asked the agent to treat blank `category=""` and `upcoming=""` query parameters as `undefined` instead of rejecting them with HTTP 400.
 - **What I learned:** Reviewing the plan before coding catches edge-case validation mismatches before a single line is written.
 
+### 2026-12-09 – Session 5: Automations & US-05 My Events / My RSVPs (Product/Spec Owner)
+- **Goal:** Create reusable `.claude/` automations and deliver `US-05` (`My Events` / `My RSVPs` tabs) using them.
+- **Key prompt(s):** `Use the code-reviewer subagent on feat/us-05-my-events against docs/PRD.md and CLAUDE.md` and `/test-and-fix`.
+- **What the agent did:** Built `.claude/commands/test-and-fix.md`, `.claude/agents/code-reviewer.md`, `.mcp.json`, `docs/automations.md`, and implemented `scope=mine|rsvped` across backend and UI.
+- **What I checked:** Verified `server/tests/events.test.ts` (including unauthenticated `401` on `scope=mine`) and `EventFilters.test.tsx`.
+- **What was wrong / what I changed:** The initial `GET /api/events?scope=mine` implementation returned all events when `req.user` was missing instead of returning `401`; the `code-reviewer` subagent flagged this and we added the explicit `401` guard.
+- **What I learned:** Limiting a reviewer subagent to read-only tools forces clean separation between diagnosis and code edits.
+

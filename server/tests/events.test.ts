@@ -111,5 +111,55 @@ describe("Events API (/api/events)", () => {
       .set("Authorization", `Bearer ${owner.token}`);
     expect(ownerDelete.status).toBe(204);
   });
+
+  it("supports scope=mine and scope=rsvped for signed-in users and rejects unauthenticated scope queries", async () => {
+    const alice = await registerAndGetToken("Alice", "alice@campus.edu");
+    const bob = await registerAndGetToken("Bob", "bob@campus.edu");
+
+    const aliceEvent = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({
+        title: "Alice Tech Talk",
+        description: "Organized by Alice",
+        category: "Tech",
+        location: "Room 101",
+        eventDate: "2099-07-01T10:00:00.000Z",
+        capacity: 20,
+      });
+
+    const bobEvent = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${bob.token}`)
+      .send({
+        title: "Bob Music Jam",
+        description: "Organized by Bob",
+        category: "Music",
+        location: "Stage",
+        eventDate: "2099-07-02T18:00:00.000Z",
+        capacity: 30,
+      });
+
+    await request(app)
+      .post(`/api/events/${bobEvent.body.id}/rsvp`)
+      .set("Authorization", `Bearer ${alice.token}`);
+
+    const unauthMine = await request(app).get("/api/events?scope=mine");
+    expect(unauthMine.status).toBe(401);
+
+    const aliceMine = await request(app)
+      .get("/api/events?scope=mine")
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(aliceMine.status).toBe(200);
+    expect(aliceMine.body).toHaveLength(1);
+    expect(aliceMine.body[0].id).toBe(aliceEvent.body.id);
+
+    const aliceRsvped = await request(app)
+      .get("/api/events?scope=rsvped")
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(aliceRsvped.status).toBe(200);
+    expect(aliceRsvped.body).toHaveLength(1);
+    expect(aliceRsvped.body[0].id).toBe(bobEvent.body.id);
+  });
 });
 
