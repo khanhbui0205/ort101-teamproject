@@ -8,6 +8,8 @@ import { logger } from "./logger";
 import { prisma } from "./prisma";
 import { authRouter } from "./routes/auth";
 import { eventsRouter } from "./routes/events";
+import { ticketsRouter } from "./routes/tickets";
+import { uploadsRouter } from "./routes/uploads";
 
 interface RequestWithId extends Request {
   requestId?: string;
@@ -21,7 +23,8 @@ export function createApp() {
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || allowedOrigins.includes(origin)) {
+        const normalized = origin?.replace(/\/$/, "");
+        if (!normalized || allowedOrigins.includes(normalized)) {
           callback(null, true);
           return;
         }
@@ -66,6 +69,8 @@ export function createApp() {
 
   app.use("/api/auth", authRouter);
   app.use("/api/events", eventsRouter);
+  app.use("/api/tickets", ticketsRouter);
+  app.use("/api/uploads", uploadsRouter);
 
   app.use((err: unknown, req: RequestWithId, res: Response, _next: NextFunction) => {
     if (err instanceof AppError) {

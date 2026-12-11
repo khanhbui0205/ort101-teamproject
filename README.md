@@ -55,8 +55,8 @@ A full-stack campus event discovery, management, and RSVP web application built 
 ## Team Roles (Rotated after Session 6)
 | Member (Sample) | Sessions 1–6 Role | Sessions 7–10 Role |
 |-----------------|-------------------|--------------------|
-| Nguyen Minh Anh (`SE180001`) | Product/Spec owner | Reviewer |
-| Bui Tuan Khanh (`SE180002`) | Tech lead | Security & DevOps lead |
-| Tran Gia Bao (`SE180003`) | QA/Test lead | Product/Spec owner |
-| Le Thao Vy (`SE180004`) | Security & DevOps lead | Tech lead |
-| Pham Duc Thinh (`SE180005`) | Reviewer | QA/Test lead |
+| Nguyen Van Linh (`DE180479`) | Product/Spec owner | Reviewer |
+| Bui Tuan Khanh (`DE180457`) | Tech lead | Security & DevOps lead |
+| Nguyen Su Minh Nhat (`DE180460`) | QA/Test lead | Product/Spec owner |
+| Le Thi Kim Anh (`DE180827`) | Security & DevOps lead | Tech lead |
+| Tran Anh Quan (`DE180478`) | Reviewer | QA/Test lead |

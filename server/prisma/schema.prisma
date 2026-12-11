@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -15,6 +16,7 @@ model User {
   createdAt    DateTime @default(now())
   events       Event[]
   rsvps        Rsvp[]
+  tickets      Ticket[]
 }
 
 model Event {
@@ -25,9 +27,11 @@ model Event {
   location    String
   eventDate   DateTime
   capacity    Int
+  imageUrl    String?
   organizerId Int
   organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
   rsvps       Rsvp[]
+  tickets     Ticket[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -41,4 +45,16 @@ model Rsvp {
   createdAt DateTime @default(now())
 
   @@unique([eventId, userId])
+}
+
+model Ticket {
+  id            Int      @id @default(autoincrement())
+  ticketCode    String   @unique
+  attendeeName  String
+  attendeeEmail String
+  eventId       Int
+  userId        Int
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
 }

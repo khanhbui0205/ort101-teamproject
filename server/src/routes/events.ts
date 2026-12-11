@@ -4,6 +4,7 @@ import { AppError } from "../errors";
 import { AuthenticatedRequest, optionalAuth, requireAuth } from "../middleware/auth";
 import * as eventsService from "../services/events-service";
 import * as rsvpService from "../services/rsvp-service";
+import * as ticketsService from "../services/tickets-service";
 
 export const EVENT_CATEGORIES = ["Tech", "Music", "Sports", "Volunteer", "Academic"] as const;
 
@@ -34,6 +35,16 @@ const createEventSchema = z.object({
     .int("Capacity must be an integer")
     .min(1, "Capacity must be at least 1")
     .max(5000, "Capacity cannot exceed 5000"),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(500, "Image URL must be 500 characters or fewer")
+    .refine((val) => val === "" || /^https?:\/\/.+/.test(val), {
+      message: "Image URL must start with http:// or https://",
+    })
+    .optional()
+    .nullable()
+    .transform((val) => (val === "" ? null : val)),
 });
 
 const updateEventSchema = createEventSchema.partial().refine((obj) => Object.keys(obj).length > 0, {
@@ -66,6 +77,20 @@ function parseId(raw: string | string[] | undefined): number {
   }
   return id;
 }
+
+const bookTicketsSchema = z.object({
+  attendeeName: z
+    .string("Full name is required")
+    .trim()
+    .min(1, "Full name is required")
+    .max(80, "Full name must be 80 characters or fewer"),
+  attendeeEmail: z.string("Email is required").trim().email("Valid email is required"),
+  quantity: z.coerce
+    .number("Quantity must be a number")
+    .int("Quantity must be a whole number")
+    .min(1, "Quantity must be at least 1")
+    .max(10, "You can book at most 10 tickets per order"),
+});
 
 export const eventsRouter = Router();
 
@@ -172,6 +197,31 @@ eventsRouter.delete("/:id/rsvp", requireAuth, async (req: AuthenticatedRequest, 
     const id = parseId(req.params.id);
     const summary = await rsvpService.cancelRsvp(id, req.user!.id);
     res.json(summary);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.get("/:id/tickets", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const tickets = await ticketsService.listEventTicketsForUser(id, req.user!.id);
+    res.json(tickets);
+  } catch (err) {
+    next(err);
+  }
+});
+
+eventsRouter.post("/:id/tickets", requireAuth, async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+  try {
+    const id = parseId(req.params.id);
+    const parsed = bookTicketsSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid booking input" });
+      return;
+    }
+    const result = await ticketsService.bookTickets(id, req.user!.id, parsed.data);
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }

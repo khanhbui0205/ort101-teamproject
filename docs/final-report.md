@@ -49,3 +49,4 @@ Database (User ──< Event ──< Rsvp >── User)
 ## 8. Lessons Learned & Next Steps
 - **Lessons:** Committing failing tests before implementation and enforcing read-only review subagents prevented silent assertion weakening and caught edge cases (`401` on `scope=mine`, RFC `.ics` escaping, `alg=none` JWT rejection).
 - **Next steps (EXE101 potential):** Deploy to Render + Vercel + Neon, add `US-06` AI event-summary helper, and pilot with campus student clubs.
+

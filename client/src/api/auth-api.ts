@@ -34,3 +34,33 @@ export async function fetchMe(token: string): Promise<{ user: AuthUser }> {
   return handleAuthResponse<{ user: AuthUser }>(res);
 }
 
+export async function updateProfile(
+  input: { name: string; email: string },
+  token: string
+): Promise<{ user: AuthUser }> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/profile`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+  return handleAuthResponse<{ user: AuthUser }>(res);
+}
+
+export async function changePassword(
+  input: { currentPassword: string; newPassword: string },
+  token: string
+): Promise<{ message: string }> {
+  const res = await fetch(`${API_BASE_URL}/api/auth/password`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+  return handleAuthResponse<{ message: string }>(res);
+}
+

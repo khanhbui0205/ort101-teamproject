@@ -7,6 +7,7 @@ export interface AuthUser {
   id: number;
   email: string;
   name: string;
+  createdAt?: Date;
 }
 
 export interface AuthResult {
@@ -109,5 +110,46 @@ export async function getUserProfile(userId: number): Promise<AuthUser> {
     throw new AppError(401, "Authentication required");
   }
   return user;
+}
+
+export async function updateUserProfile(
+  userId: number,
+  input: { name: string; email: string }
+): Promise<AuthUser> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+  if (existing && existing.id !== userId) {
+    throw new AppError(409, "Email is already in use by another account");
+  }
+
+  return prisma.user.update({
+    where: { id: userId },
+    data: {
+      name: input.name.trim(),
+      email: normalizedEmail,
+    },
+    select: { id: true, email: true, name: true, createdAt: true },
+  });
+}
+
+export async function changeUserPassword(
+  userId: number,
+  input: { currentPassword: string; newPassword: string }
+): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  const matches = await bcrypt.compare(input.currentPassword, user.passwordHash);
+  if (!matches) {
+    throw new AppError(400, "Current password is incorrect");
+  }
+
+  const passwordHash = await bcrypt.hash(input.newPassword, 10);
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash },
+  });
 }
 

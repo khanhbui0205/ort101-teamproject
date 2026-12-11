@@ -21,7 +21,11 @@ export async function rsvpToEvent(eventId: number, userId: number): Promise<Rsvp
       throw new AppError(409, "You have already RSVPed to this event");
     }
 
-    const currentCount = await tx.rsvp.count({ where: { eventId } });
+    const [rsvpCount, ticketCount] = await Promise.all([
+      tx.rsvp.count({ where: { eventId } }),
+      tx.ticket.count({ where: { eventId } }),
+    ]);
+    const currentCount = rsvpCount + ticketCount;
     if (currentCount >= event.capacity) {
       throw new AppError(409, "Event is at full capacity");
     }
@@ -56,11 +60,15 @@ export async function cancelRsvp(eventId: number, userId: number): Promise<RsvpS
       where: { id: existing.id },
     });
 
-    const remainingCount = await tx.rsvp.count({ where: { eventId } });
+    const [rsvpCount, ticketCount, userTicketCount] = await Promise.all([
+      tx.rsvp.count({ where: { eventId } }),
+      tx.ticket.count({ where: { eventId } }),
+      tx.ticket.count({ where: { eventId, userId } }),
+    ]);
     return {
       eventId,
-      rsvpCount: remainingCount,
-      hasRsvped: false,
+      rsvpCount: rsvpCount + ticketCount,
+      hasRsvped: userTicketCount > 0,
     };
   });
 }

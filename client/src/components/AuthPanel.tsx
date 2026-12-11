@@ -8,6 +8,13 @@ interface AuthPanelProps {
   onLogout: () => void;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 0 || !parts[0]) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export function AuthPanel({ user, onAuthSuccess, onLogout }: AuthPanelProps) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
@@ -19,10 +26,15 @@ export function AuthPanel({ user, onAuthSuccess, onLogout }: AuthPanelProps) {
   if (user) {
     return (
       <div className="auth-status">
-        <span>
-          Signed in as <strong>{user.name}</strong> ({user.email})
+        <span className="user-avatar-chip">
+          <span className="user-avatar" aria-hidden="true">
+            {getInitials(user.name)}
+          </span>
+          <span className="user-signed-text">
+            Signed in as <strong>{user.name}</strong> ({user.email})
+          </span>
         </span>
-        <button type="button" className="btn btn-secondary" onClick={onLogout}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onLogout}>
           Sign Out
         </button>
       </div>
@@ -50,32 +62,43 @@ export function AuthPanel({ user, onAuthSuccess, onLogout }: AuthPanelProps) {
   }
 
   return (
-    <section className="card auth-panel" aria-label="Account authentication">
-      <div className="auth-tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "login"}
-          className={`btn ${mode === "login" ? "btn-primary" : "btn-secondary"}`}
-          onClick={() => {
-            setMode("login");
-            setError(null);
-          }}
-        >
-          Sign In
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "register"}
-          className={`btn ${mode === "register" ? "btn-primary" : "btn-secondary"}`}
-          onClick={() => {
-            setMode("register");
-            setError(null);
-          }}
-        >
-          Sign Up
-        </button>
+    <section id="auth-section" className="card auth-panel" aria-label="Account authentication">
+      <div className="auth-panel-header">
+        <div>
+          <h2 className="auth-panel-title">
+            {mode === "register" ? "Join the Campus Community" : "Welcome Back, Student"}
+          </h2>
+          <p className="auth-panel-desc">
+            Sign in or create an account to RSVP for events and publish club activities.
+          </p>
+        </div>
+
+        <div className="auth-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "login"}
+            className={`btn ${mode === "login" ? "btn-primary" : "btn-secondary"}`}
+            onClick={() => {
+              setMode("login");
+              setError(null);
+            }}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "register"}
+            className={`btn ${mode === "register" ? "btn-primary" : "btn-secondary"}`}
+            onClick={() => {
+              setMode("register");
+              setError(null);
+            }}
+          >
+            Sign Up
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -129,4 +152,3 @@ export function AuthPanel({ user, onAuthSuccess, onLogout }: AuthPanelProps) {
     </section>
   );
 }
-

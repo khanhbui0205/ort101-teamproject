@@ -1,38 +1,101 @@
 :root {
-  /* Colors: 1 primary, 1 accent, neutral greys */
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-soft: #dbeafe;
-  --color-accent: #0f766e;
-  --color-accent-soft: #ccfbf1;
+  /* Brand palette inspired by editorial dark-navy + magenta-violet conference theme */
+  --color-navy-950: #0b0e2a;
+  --color-navy-900: #131740;
+  --color-navy-800: #1e2458;
 
-  --color-bg: #f8fafc;
+  --color-primary: #6d4aff;
+  --color-primary-hover: #5835eb;
+  --color-primary-soft: #ede9fe;
+
+  --color-accent: #e11d8f;
+  --color-accent-hover: #c8147d;
+  --color-accent-soft: #fce7f3;
+
+  --gradient-brand: linear-gradient(90deg, #e11d8f 0%, #6d4aff 100%);
+  --gradient-brand-hover: linear-gradient(90deg, #c8147d 0%, #5835eb 100%);
+  --gradient-hero-overlay: linear-gradient(
+    90deg,
+    rgba(11, 14, 42, 0.92) 0%,
+    rgba(11, 14, 42, 0.72) 52%,
+    rgba(19, 23, 64, 0.45) 100%
+  );
+  --gradient-footer-glow: radial-gradient(
+      circle at 12% 85%,
+      rgba(225, 29, 143, 0.22) 0%,
+      transparent 42%
+    ),
+    radial-gradient(circle at 86% 22%, rgba(109, 74, 255, 0.22) 0%, transparent 45%);
+
+  /* Category colors */
+  --color-cat-tech: #6d4aff;
+  --color-cat-music: #e11d8f;
+  --color-cat-sports: #0284c7;
+  --color-cat-volunteer: #0f766e;
+  --color-cat-academic: #4338ca;
+
+  /* Surfaces & neutrals */
+  --color-bg: #0b0e2a;
+  --color-sheet: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
+  --color-surface-muted: #f8fafc;
+  --color-surface-subtle: #f1f5f9;
   --color-border: #cbd5e1;
-  --color-border-subtle: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
+  --color-border-subtle: #e8edf5;
+  --color-border-dark: rgba(255, 255, 255, 0.12);
 
-  --color-danger: #b91c1c;
+  /* Text */
+  --color-text: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+  --color-text-on-dark: #ffffff;
+  --color-text-on-dark-muted: #cbd5e1;
+
+  /* Semantic */
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
   --color-danger-bg: #fef2f2;
   --color-danger-border: #fecaca;
 
-  /* Typography: 2 heading sizes + 1 body size */
-  --text-h1: 1.875rem;
-  --text-h2: 1.25rem;
+  --color-success: #059669;
+  --color-success-soft: #d1fae5;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", Inter, system-ui, -apple-system, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --text-hero: clamp(2.25rem, 4vw, 3.25rem);
+  --text-h1: 2.25rem;
+  --text-h2: 1.5rem;
+  --text-h3: 1.15rem;
   --text-body: 0.95rem;
   --text-sm: 0.85rem;
+  --text-xs: 0.72rem;
 
   /* Spacing scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.75rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 36px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 50px rgba(11, 14, 42, 0.16);
+  --shadow-nav: 0 12px 32px rgba(11, 14, 42, 0.28);
+  --shadow-glow: 0 8px 20px rgba(225, 29, 143, 0.32);
+
+  /* Transitions */
+  --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-

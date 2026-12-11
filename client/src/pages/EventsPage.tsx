@@ -1,24 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
-import * as authApi from "../api/auth-api";
 import * as eventsApi from "../api/events-api";
 import type { EventScope } from "../api/events-api";
-import { AuthPanel } from "../components/AuthPanel";
 import { EventCard } from "../components/EventCard";
-import { EventDetailModal } from "../components/EventDetailModal";
 import { EventFilters } from "../components/EventFilters";
-import { EventForm } from "../components/EventForm";
 import { EventStatsBar } from "../components/generated/EventStatsBar";
-import type { AuthResponse, AuthUser } from "../types/auth";
-import type { CampusEvent, EventPayload } from "../types/event";
+import { Navbar } from "../components/Navbar";
+import { SiteFooter } from "../components/SiteFooter";
+import type { AuthUser } from "../types/auth";
+import type { CampusEvent } from "../types/event";
 
-const TOKEN_KEY = "campus_event_hub_token";
+interface EventsPageProps {
+  token: string | null;
+  user: AuthUser | null;
+  onNavigate: (path: string) => void;
+  onLogout: () => void;
+}
 
-export function EventsPage() {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
-  const [user, setUser] = useState<AuthUser | null>(null);
+export function EventsPage({ token, user, onNavigate, onLogout }: EventsPageProps) {
   const [events, setEvents] = useState<CampusEvent[]>([]);
-  const [editingEvent, setEditingEvent] = useState<CampusEvent | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState<CampusEvent | null>(null);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [upcomingOnly, setUpcomingOnly] = useState(false);
@@ -27,27 +26,10 @@ export function EventsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token) {
-      setUser(null);
-      return;
+    if (!user && scope !== "all") {
+      setScope("all");
     }
-    let cancelled = false;
-    authApi
-      .fetchMe(token)
-      .then((res) => {
-        if (!cancelled) setUser(res.user);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          localStorage.removeItem(TOKEN_KEY);
-          setToken(null);
-          setUser(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  }, [user, scope]);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -69,40 +51,10 @@ export function EventsPage() {
     void loadEvents();
   }, [loadEvents]);
 
-  function handleAuthSuccess(auth: AuthResponse) {
-    localStorage.setItem(TOKEN_KEY, auth.token);
-    setToken(auth.token);
-    setUser(auth.user);
-  }
-
-  function handleLogout() {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    setUser(null);
-    setEditingEvent(null);
-    setScope("all");
-  }
-
-  async function handleSave(payload: EventPayload) {
-    if (!token) {
-      throw new Error("Please sign in to create or edit events");
-    }
-    if (editingEvent) {
-      await eventsApi.updateEvent(editingEvent.id, payload, token);
-      setEditingEvent(null);
-    } else {
-      await eventsApi.createEvent(payload, token);
-    }
-    await loadEvents();
-  }
-
   async function handleDelete(id: number) {
     if (!token) return;
     try {
       await eventsApi.deleteEvent(id, token);
-      if (editingEvent?.id === id) {
-        setEditingEvent(null);
-      }
       await loadEvents();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete event");
@@ -120,7 +72,7 @@ export function EventsPage() {
         )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to RSVP");
+      setError(err instanceof Error ? err.message : "Failed to book ticket");
     }
   }
 
@@ -135,7 +87,7 @@ export function EventsPage() {
         )
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to cancel RSVP");
+      setError(err instanceof Error ? err.message : "Failed to cancel ticket");
     }
   }
 
@@ -149,92 +101,122 @@ export function EventsPage() {
   const hasFilters = Boolean(search.trim() || category || upcomingOnly || scope !== "all");
 
   return (
-    <main className="container">
-      <header className="page-header">
-        <div>
-          <h1>Campus Event Hub</h1>
-          <p className="subtitle">Discover and manage student club events across campus</p>
-        </div>
-        {user && (
-          <AuthPanel
+    <div id="top" className="page-shell">
+      <header className="hero-section">
+        <div className="hero-inner">
+          <Navbar
+            currentPath="/"
             user={user}
-            onAuthSuccess={handleAuthSuccess}
-            onLogout={handleLogout}
+            onNavigate={onNavigate}
+            onLogout={onLogout}
           />
-        )}
+
+          <div className="hero-content">
+            <h1>Campus Event Hub</h1>
+            <div className="hero-breadcrumb" aria-label="Breadcrumb">
+              <span>CAMPUSHUB</span>
+              <span className="hero-breadcrumb-sep">&rsaquo;</span>
+              <span>EVENTS DASHBOARD</span>
+            </div>
+            <p className="subtitle">
+              Discover and book tickets for student club events, workshops, concerts, and summits across campus.
+            </p>
+          </div>
+        </div>
       </header>
 
-      {!user ? (
-        <AuthPanel
-          user={null}
-          onAuthSuccess={handleAuthSuccess}
-          onLogout={handleLogout}
-        />
-      ) : (
-        <EventForm
-          editingEvent={editingEvent}
-          onSubmit={handleSave}
-          onCancelEdit={() => setEditingEvent(null)}
-        />
-      )}
+      <main className="content-sheet">
+        <div className="container">
+          <EventStatsBar events={events} isAuthenticated={user !== null} />
 
-      <EventFilters
-        search={search}
-        category={category}
-        upcomingOnly={upcomingOnly}
-        scope={scope}
-        isAuthenticated={user !== null}
-        onSearchChange={setSearch}
-        onCategoryChange={setCategory}
-        onUpcomingChange={setUpcomingOnly}
-        onScopeChange={setScope}
-        onClear={handleClearFilters}
-      />
+          <EventFilters
+            search={search}
+            category={category}
+            upcomingOnly={upcomingOnly}
+            scope={scope}
+            isAuthenticated={user !== null}
+            onSearchChange={setSearch}
+            onCategoryChange={setCategory}
+            onUpcomingChange={setUpcomingOnly}
+            onScopeChange={setScope}
+            onClear={handleClearFilters}
+          />
 
-      <EventStatsBar events={events} isAuthenticated={user !== null} />
-
-      {error && (
-        <p className="error-banner" role="alert">
-          {error}
-        </p>
-      )}
-
-      <section aria-label="Upcoming Campus Events">
-        <h2 aria-live="polite">Campus Events ({events.length})</h2>
-        {loading ? (
-          <p>Loading events...</p>
-        ) : events.length === 0 ? (
-          <div className="empty-state">
-            <p>
-              {hasFilters
-                ? "No events match your current filters."
-                : "No events yet. Sign in to create the first campus event."}
+          {error && (
+            <p className="error-banner" role="alert">
+              {error}
             </p>
-            {hasFilters && (
-              <button type="button" className="btn btn-secondary" onClick={handleClearFilters}>
-                Clear filters
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="events-grid">
-            {events.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                currentUserId={user?.id ?? null}
-                onViewDetails={setSelectedEvent}
-                onEdit={setEditingEvent}
-                onDelete={(id) => void handleDelete(id)}
-                onRsvp={(id) => void handleRsvp(id)}
-                onCancelRsvp={(id) => void handleCancelRsvp(id)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+          )}
 
-      <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
-    </main>
+          <section id="events-grid-section" aria-label="Upcoming Campus Events">
+            <div className="section-header-row">
+              <h2 aria-live="polite">Campus Events ({events.length})</h2>
+              <span className="section-count-hint">
+                {hasFilters ? "Filtered campus schedule" : "Showing all published club events"}
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="events-grid" aria-busy="true" aria-label="Loading events">
+                {[0, 1, 2].map((item) => (
+                  <div key={item} className="skeleton-card">
+                    <div className="skeleton-media" />
+                    <div className="skeleton-lines">
+                      <div className="skeleton-line short" />
+                      <div className="skeleton-line medium" />
+                      <div className="skeleton-line" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : events.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                </div>
+                <p>
+                  {hasFilters
+                    ? "No events match your current filters."
+                    : "No events yet. Create the first campus event!"}
+                </p>
+                {hasFilters ? (
+                  <button type="button" className="btn btn-secondary" onClick={handleClearFilters}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => onNavigate(user ? "/create" : "/auth")}
+                  >
+                    {user ? "Create Event" : "Sign In to Create Event"}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="events-grid">
+                {events.map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    currentUserId={user?.id ?? null}
+                    onViewDetails={(ev) => onNavigate(`/events/${ev.id}`)}
+                    onEdit={(ev) => onNavigate(`/events/${ev.id}/edit`)}
+                    onDelete={(id) => void handleDelete(id)}
+                    onRsvp={(id) => void handleRsvp(id)}
+                    onCancelRsvp={(id) => void handleCancelRsvp(id)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+
+      <SiteFooter onNavigate={onNavigate} />
+    </div>
   );
 }

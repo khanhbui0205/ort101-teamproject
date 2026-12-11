@@ -8,6 +8,7 @@ export interface EventInput {
   location: string;
   eventDate: string;
   capacity: number;
+  imageUrl?: string | null;
 }
 
 export type EventUpdateInput = Partial<EventInput>;
@@ -31,16 +32,25 @@ const eventInclude = {
       userId: true,
     },
   },
+  tickets: {
+    select: {
+      userId: true,
+    },
+  },
 };
 
 type EventWithRelations = Awaited<ReturnType<typeof prisma.event.findFirst<{ include: typeof eventInclude }>>>;
 
 function formatEvent(event: NonNullable<EventWithRelations>, requesterId?: number) {
-  const { rsvps, ...rest } = event;
+  const { rsvps, tickets, ...rest } = event;
   return {
     ...rest,
-    rsvpCount: rsvps.length,
-    hasRsvped: requesterId !== undefined ? rsvps.some((r) => r.userId === requesterId) : false,
+    rsvpCount: rsvps.length + tickets.length,
+    hasRsvped:
+      requesterId !== undefined
+        ? rsvps.some((r) => r.userId === requesterId) ||
+          tickets.some((t) => t.userId === requesterId)
+        : false,
   };
 }
 
@@ -49,7 +59,7 @@ export async function listEvents(filters: EventListFilters = {}, requesterId?: n
     category?: string;
     eventDate?: { gte: Date };
     organizerId?: number;
-    rsvps?: { some: { userId: number } };
+    OR?: Array<{ rsvps?: { some: { userId: number } }; tickets?: { some: { userId: number } } }>;
   } = {};
 
   if (filters.category) {
@@ -62,7 +72,10 @@ export async function listEvents(filters: EventListFilters = {}, requesterId?: n
     where.organizerId = requesterId;
   }
   if (filters.scope === "rsvped" && requesterId !== undefined) {
-    where.rsvps = { some: { userId: requesterId } };
+    where.OR = [
+      { rsvps: { some: { userId: requesterId } } },
+      { tickets: { some: { userId: requesterId } } },
+    ];
   }
 
   const events = await prisma.event.findMany({
@@ -104,6 +117,7 @@ export async function createEvent(data: EventInput, organizerId: number) {
       location: data.location.trim(),
       eventDate: new Date(data.eventDate),
       capacity: data.capacity,
+      imageUrl: data.imageUrl ?? null,
       organizerId,
     },
     include: eventInclude,
@@ -135,6 +149,7 @@ export async function updateEvent(id: number, data: EventUpdateInput, requesterI
       ...(data.location !== undefined ? { location: data.location.trim() } : {}),
       ...(data.eventDate !== undefined ? { eventDate: new Date(data.eventDate) } : {}),
       ...(data.capacity !== undefined ? { capacity: data.capacity } : {}),
+      ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
     },
     include: eventInclude,
   });

@@ -51,6 +51,16 @@ export async function fetchEvents(
   return handleResponse<CampusEvent[]>(res);
 }
 
+export async function fetchEventById(
+  id: number,
+  token: string | null = null
+): Promise<CampusEvent> {
+  const res = await fetch(`${BASE_URL}/${id}`, {
+    headers: authHeaders(token),
+  });
+  return handleResponse<CampusEvent>(res);
+}
+
 export async function createEvent(payload: EventPayload, token: string): Promise<CampusEvent> {
   const res = await fetch(BASE_URL, {
     method: "POST",

@@ -15,6 +15,7 @@ export interface CampusEvent {
   location: string;
   eventDate: string;
   capacity: number;
+  imageUrl?: string | null;
   rsvpCount: number;
   hasRsvped: boolean;
   organizerId: number;
@@ -30,4 +31,5 @@ export interface EventPayload {
   location: string;
   eventDate: string;
   capacity: number;
+  imageUrl?: string | null;
 }
